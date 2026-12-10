@@ -36,6 +36,35 @@ Proof.
 Qed.
 
 
+Lemma wf_ctx_sub_ctx_lookup {P} : forall n (A : typ P) Γ,
+    {{ #n : A ∈ Γ }} ->
+    forall Γ',
+      {{ ⊢ Γ' ⊆ Γ }} ->
+      exists Γ'1 A0 Γ'2 A',
+        Γ' = Γ'1 ++ A0 :: Γ'2 /\
+          n = length Γ'1 /\
+          A' = iter (S n) (fun A => {{{ A[Wk] }}}) A0 /\
+          {{ #n : A' ∈ Γ' }} /\
+          {{ Γ' ⊢ A' ⊆ A }}.
+Proof.
+  induction 1; intros; progressive_inversion.
+  - exists nil.
+    repeat eexists; mauto 4.    
+  - edestruct IHctx_lookup as [Γ'1 [? [? [? [? [? [? []]]]]]]]; mauto.
+    exists (A0 :: Γ'1). subst.
+    repeat eexists; mauto 4.
+Qed.
+
+Lemma var_arith {P} : forall (Γ1 Γ2 : ctx P) (A : typ P),
+    length (Γ1 ++ A :: Γ2) - length Γ2 - 1 = length Γ1.
+Proof.
+  intros.
+  rewrite List.length_app.
+  simpl.
+  lia.
+Qed.
+
+
 (** ** Derived stability under context equality *)
 Lemma wf_ctx_eq_extend_wf_exp {P} : forall {Γ : ctx P} {Γ' A B M},
     {{ ⊢ Γ ≈ Γ' }} ->

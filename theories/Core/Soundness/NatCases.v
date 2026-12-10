@@ -107,7 +107,6 @@ Proof.
   inversion_clear_by_head (@nat_glu_exp_pred P).
   eexists; split; mauto 3.
   econstructor; mauto.
-  eapply glu_nat_rule_irrelevance; mauto 2.
 Qed.
 
 #[export]
@@ -133,86 +132,86 @@ Hint Resolve glu_rel_sub_extend_nat : mcpts.
 
 
 (* The next few lemmas should move to LogicalRelation/Lemmas.v *)
-Lemma glu_typ_elem_exp_rel_trm_sub_sub_compose {P} (pred_P : PredicativeSig P) : forall {so a typ_rel exp_rel Γ A M σ σ' m},
-    {{ DG a ∈ glu_typ_elem pred_P so ↘ typ_rel ↘ exp_rel }} ->
-    {{ Γ ⊢ M[σ][σ'] : A ® m ∈ exp_rel }} ->
-    {{ Γ ⊢ M[σ∘σ'] : A ® m ∈ exp_rel }}.
-Proof.
-  intros.
-  assert {{ Γ ⊢ M[σ][σ'] : A }} by (eapply glu_typ_elem_trm_escape; mauto 2).
-  assert {{ Γ ⊢ M[σ][σ'] ≈ M[σ∘σ'] : A }} by mauto 3.
-  eapply glu_typ_elem_trm_resp_exp_eq; mauto 2.
-Qed.
+(* Lemma glu_typ_elem_exp_rel_trm_sub_sub_compose {P} (pred_P : PredicativeSig P) : forall {so a typ_rel exp_rel Γ A M σ σ' m}, *)
+(*     {{ DG a ∈ glu_typ_elem pred_P so ↘ typ_rel ↘ exp_rel }} -> *)
+(*     {{ Γ ⊢ M[σ][σ'] : A ® m ∈ exp_rel }} -> *)
+(*     {{ Γ ⊢ M[σ∘σ'] : A ® m ∈ exp_rel }}. *)
+(* Proof. *)
+(*   intros. *)
+(*   assert {{ Γ ⊢ M[σ][σ'] : A }} by (eapply glu_typ_elem_trm_escape; mauto 2). *)
+(*   assert {{ Γ ⊢ M[σ][σ'] ≈ M[σ∘σ'] : A }} by mauto 3. *)
+(*   eapply glu_typ_elem_trm_resp_exp_eq; mauto 2. *)
+(* Qed. *)
 
-Lemma glu_typ_elem_exp_rel_trm_compose_decompose {P} (pred_P : PredicativeSig P) : forall {so a typ_rel exp_rel Γ A M σ σ' m},
-    {{ DG a ∈ glu_typ_elem pred_P so ↘ typ_rel ↘ exp_rel }} ->
-    {{ Γ ⊢ M[σ∘σ'] : A ® m ∈ exp_rel }} ->
-    {{ Γ ⊢ M[σ][σ'] : A ® m ∈ exp_rel }}.
-Proof.
-  intros.
-  assert {{ Γ ⊢ M[σ∘σ'] : A }} by (eapply glu_typ_elem_trm_escape; mauto 2).
-  assert {{ Γ ⊢ M[σ][σ'] ≈ M[σ∘σ'] : A }} by mauto 3.
-  eapply glu_typ_elem_trm_resp_exp_eq; mauto 2.
-Qed.
+(* Lemma glu_typ_elem_exp_rel_trm_compose_decompose {P} (pred_P : PredicativeSig P) : forall {so a typ_rel exp_rel Γ A M σ σ' m}, *)
+(*     {{ DG a ∈ glu_typ_elem pred_P so ↘ typ_rel ↘ exp_rel }} -> *)
+(*     {{ Γ ⊢ M[σ∘σ'] : A ® m ∈ exp_rel }} -> *)
+(*     {{ Γ ⊢ M[σ][σ'] : A ® m ∈ exp_rel }}. *)
+(* Proof. *)
+(*   intros. *)
+(*   assert {{ Γ ⊢ M[σ∘σ'] : A }} by (eapply glu_typ_elem_trm_escape; mauto 2). *)
+(*   assert {{ Γ ⊢ M[σ][σ'] ≈ M[σ∘σ'] : A }} by mauto 3. *)
+(*   eapply glu_typ_elem_trm_resp_exp_eq; mauto 2. *)
+(* Qed. *)
 
-Lemma glu_typ_elem_exp_rel_typ_sub_sub_compose {P} (pred_P : PredicativeSig P) : forall {so a typ_rel exp_rel Γ A M σ σ' m},
-    {{ DG a ∈ glu_typ_elem pred_P so ↘ typ_rel ↘ exp_rel }} ->
-    {{ Γ ⊢ M : A[σ][σ'] ® m ∈ exp_rel }} ->
-    {{ Γ ⊢ M : A[σ∘σ'] ® m ∈ exp_rel }}.
-Proof.
-  intros * [] HM.
-  - simpl_glu_rel.
-    split; mauto 3.
-    eauto.
-  - assert {{ Γ ⊢ A[σ][σ'] : Sort@s }} by (eapply glu_sort_elem_trm_sort_lvl; mauto 2).
-    assert {{ Γ ⊢ A[σ][σ'] ≈ A[σ∘σ'] : Sort@s }} by mauto 3.
-    eapply glu_sort_elem_trm_resp_typ_exp_eq; mauto 2.
-Qed.
+(* Lemma glu_typ_elem_exp_rel_typ_sub_sub_compose {P} (pred_P : PredicativeSig P) : forall {so a typ_rel exp_rel Γ A M σ σ' m}, *)
+(*     {{ DG a ∈ glu_typ_elem pred_P so ↘ typ_rel ↘ exp_rel }} -> *)
+(*     {{ Γ ⊢ M : A[σ][σ'] ® m ∈ exp_rel }} -> *)
+(*     {{ Γ ⊢ M : A[σ∘σ'] ® m ∈ exp_rel }}. *)
+(* Proof. *)
+(*   intros * [] HM. *)
+(*   - simpl_glu_rel. *)
+(*     split; mauto 3. *)
+(*     eauto. *)
+(*   - assert {{ Γ ⊢ A[σ][σ'] : Sort@s }} by (eapply glu_sort_elem_trm_sort_lvl; mauto 2). *)
+(*     assert {{ Γ ⊢ A[σ][σ'] ≈ A[σ∘σ'] : Sort@s }} by mauto 3. *)
+(*     eapply glu_sort_elem_trm_resp_typ_exp_eq; mauto 2. *)
+(* Qed. *)
 
-Lemma glu_typ_elem_exp_rel_typ_compose_decompose {P} (pred_P : PredicativeSig P) : forall {so a typ_rel exp_rel Γ A M σ σ' m},
-    {{ DG a ∈ glu_typ_elem pred_P so ↘ typ_rel ↘ exp_rel }} ->
-    {{ Γ ⊢ M : A[σ∘σ'] ® m ∈ exp_rel }} ->
-    {{ Γ ⊢ M : A[σ][σ'] ® m ∈ exp_rel }}.
-Proof.
-  intros * [] HM.
-  - simpl_glu_rel.
-    split; mauto 4.
-  - assert {{ Γ ⊢ A[σ∘σ'] : Sort@s }} by (eapply glu_sort_elem_trm_sort_lvl; mauto 2).
-    assert {{ Γ ⊢ A[σ][σ'] ≈ A[σ∘σ'] : Sort@s }} by mauto 3.
-    eapply glu_sort_elem_trm_resp_typ_exp_eq; mauto 2.
-Qed.
+(* Lemma glu_typ_elem_exp_rel_typ_compose_decompose {P} (pred_P : PredicativeSig P) : forall {so a typ_rel exp_rel Γ A M σ σ' m}, *)
+(*     {{ DG a ∈ glu_typ_elem pred_P so ↘ typ_rel ↘ exp_rel }} -> *)
+(*     {{ Γ ⊢ M : A[σ∘σ'] ® m ∈ exp_rel }} -> *)
+(*     {{ Γ ⊢ M : A[σ][σ'] ® m ∈ exp_rel }}. *)
+(* Proof. *)
+(*   intros * [] HM. *)
+(*   - simpl_glu_rel. *)
+(*     split; mauto 4. *)
+(*   - assert {{ Γ ⊢ A[σ∘σ'] : Sort@s }} by (eapply glu_sort_elem_trm_sort_lvl; mauto 2). *)
+(*     assert {{ Γ ⊢ A[σ][σ'] ≈ A[σ∘σ'] : Sort@s }} by mauto 3. *)
+(*     eapply glu_sort_elem_trm_resp_typ_exp_eq; mauto 2. *)
+(* Qed. *)
 
-Lemma wf_typ_ann_of_sort_implies_wf_exp_ann {P} : forall {Γ : ctx P} {anns A s},
-    {{ Γ @ anns ⊫ A @ ^(so_Some s) }} ->
-    {{ Γ @ anns ⊫ A : Sort@s @ ^(so_None) }}.
-Proof.
-  intros * HA.
-  assert {{ ⊫ Γ @ anns }} by (eapply presup_wf_typ_ann; mauto 2).
-  dependent induction HA; mauto 3.
-  assert {{ ⊫ Γ' @ annsΓ' }} by (eapply presup_wf_typ_ann; mauto 2).
-  specialize (IHHA annsΓ' A0 s ltac:(reflexivity) ltac:(reflexivity) ltac:(reflexivity) ltac:(eassumption)).  
-  assert {{ Γ' @ annsΓ' ⊫ Sort@s @ ^so_None }} by mauto 3.
-  assert {{ Γ @ anns ⊫ Sort@s @ ^so_None }} by mauto 3.
-  eapply wf_exp_conv_ann with (A := {{{ Sort@s[σ] }}}); mauto 3.
-Qed.
+(* Lemma wf_typ_ann_of_sort_implies_wf_exp_ann {P} : forall {Γ : ctx P} {anns A s}, *)
+(*     {{ Γ @ anns ⊫ A @ ^(so_Some s) }} -> *)
+(*     {{ Γ @ anns ⊫ A : Sort@s @ ^(so_None) }}. *)
+(* Proof. *)
+(*   intros * HA. *)
+(*   assert {{ ⊫ Γ @ anns }} by (eapply presup_wf_typ_ann; mauto 2). *)
+(*   dependent induction HA; mauto 3. *)
+(*   assert {{ ⊫ Γ' @ annsΓ' }} by (eapply presup_wf_typ_ann; mauto 2). *)
+(*   specialize (IHHA annsΓ' A0 s ltac:(reflexivity) ltac:(reflexivity) ltac:(reflexivity) ltac:(eassumption)).   *)
+(*   assert {{ Γ' @ annsΓ' ⊫ Sort@s @ ^so_None }} by mauto 3. *)
+(*   assert {{ Γ @ anns ⊫ Sort@s @ ^so_None }} by mauto 3. *)
+(*   eapply wf_exp_conv_ann with (A := {{{ Sort@s[σ] }}}); mauto 3. *)
+(* Qed. *)
 
-Corollary wf_typ_ann_of_sort_implies_wf_exp_of_sort {P} : forall {Γ : ctx P} {anns A s},
-    {{ Γ @ anns ⊫ A @ ^(so_Some s) }} ->
-    {{ Γ ⊢ A : Sort@s }}.
-Proof.
-  intros * ?%wf_typ_ann_of_sort_implies_wf_exp_ann; mauto 2.
-Qed.
+(* Corollary wf_typ_ann_of_sort_implies_wf_exp_of_sort {P} : forall {Γ : ctx P} {anns A s}, *)
+(*     {{ Γ @ anns ⊫ A @ ^(so_Some s) }} -> *)
+(*     {{ Γ ⊢ A : Sort@s }}. *)
+(* Proof. *)
+(*   intros * ?%wf_typ_ann_of_sort_implies_wf_exp_ann; mauto 2. *)
+(* Qed. *)
 
-Lemma glu_rel_typ_to_wf_typ_or_wf_exp_of_sort {P} {pred_P : PredicativeSig P} : forall {Γ anns A sa},
-    {{ ⟪ pred_P ⟫ Γ @ anns ⊩ A @ sa }} ->
-    (sa = so_None) \/ (exists s, sa = so_Some s /\ {{ Γ ⊢ A : Sort@s }}).
-Proof.
-  intros.
-  destruct sa.
-  - left; reflexivity.
-  - right; eexists; split; try reflexivity.
-    mauto 3.
-Qed.
+(* Lemma glu_rel_typ_to_wf_typ_or_wf_exp_of_sort {P} {pred_P : PredicativeSig P} : forall {Γ anns A sa}, *)
+(*     {{ ⟪ pred_P ⟫ Γ @ anns ⊩ A @ sa }} -> *)
+(*     (sa = so_None) \/ (exists s, sa = so_Some s /\ {{ Γ ⊢ A : Sort@s }}). *)
+(* Proof. *)
+(*   intros. *)
+(*   destruct sa. *)
+(*   - left; reflexivity. *)
+(*   - right; eexists; split; try reflexivity. *)
+(*     mauto 3. *)
+(* Qed. *)
 
 Lemma glu_rel_exp_natrec_zero_helper {P} (pred_P : PredicativeSig P) : forall {sn sa anns Γ SbΓ A MZ MS Γ' M σ ρ am typ_rel exp_rel} {r : Ru_nat P sn},
     {{ EG Γ ∈ glu_ctx_env pred_P anns ↘ SbΓ }} ->
@@ -285,76 +284,76 @@ Qed.
 Hint Resolve cons_glu_sub_pred_nat_helper : mcpts.
 
 (* This should go in LogicalRelation/Definitions.v *)
-Definition glu_rel_typ_resp_sub_env {P} (pred_P : PredicativeSig P) so Sb A :=
-  forall Γ' σ ρ,
-    {{ Γ' ⊢s σ ® ρ ∈ Sb }} ->
-    glu_rel_typ_with_sub pred_P so Γ' A σ ρ.
-Arguments glu_rel_typ_resp_sub_env {P} pred_P so Sb A/.
+(* Definition glu_rel_typ_resp_sub_env {P} (pred_P : PredicativeSig P) so Sb A := *)
+(*   forall Γ' σ ρ, *)
+(*     {{ Γ' ⊢s σ ® ρ ∈ Sb }} -> *)
+(*     glu_rel_typ_with_sub pred_P so Γ' A σ ρ. *)
+(* Arguments glu_rel_typ_resp_sub_env {P} pred_P so Sb A/. *)
 
 (* This goes to LogicalRelation/Lemmas *)
-Lemma glu_rel_typ_clean_inversion1 {P} (pred_P : PredicativeSig P) : forall {anns so Γ Sb A},
-    {{ EG Γ ∈ glu_ctx_env pred_P anns ↘ Sb }} ->
-    {{ ⟪ pred_P ⟫ Γ @ anns ⊩ A @ so }} ->
-    glu_rel_typ_resp_sub_env pred_P so Sb A.
-Proof.
-  intros * ? [SbΓ []].
-  intros ? **.
-  handle_functional_glu_ctx_env P.
-  mauto.
-Qed.
+(* Lemma glu_rel_typ_clean_inversion1 {P} (pred_P : PredicativeSig P) : forall {anns so Γ Sb A}, *)
+(*     {{ EG Γ ∈ glu_ctx_env pred_P anns ↘ Sb }} -> *)
+(*     {{ ⟪ pred_P ⟫ Γ @ anns ⊩ A @ so }} -> *)
+(*     glu_rel_typ_resp_sub_env pred_P so Sb A. *)
+(* Proof. *)
+(*   intros * ? [SbΓ []]. *)
+(*   intros ? **. *)
+(*   handle_functional_glu_ctx_env P. *)
+(*   mauto. *)
+(* Qed. *)
 
-(* This goes to LogicalRelation/Lemmas *)
-#[global]
-Ltac invert_glu_rel_typ H :=
- (unshelve eapply (glu_rel_typ_clean_inversion1 _ _) in H; shelve_unifiable; [eassumption |];
-  unfold glu_rel_typ_resp_sub_env in H)
-  + (inversion H as [? [? [? ?]]]; subst).
+(* (* This goes to LogicalRelation/Lemmas *) *)
+(* #[global] *)
+(* Ltac invert_glu_rel_typ H := *)
+(*  (unshelve eapply (glu_rel_typ_clean_inversion1 _ _) in H; shelve_unifiable; [eassumption |]; *)
+(*   unfold glu_rel_typ_resp_sub_env in H) *)
+(*   + (inversion H as [? [? [? ?]]]; subst). *)
 
 
-(* Move to LogicalRelation/Lemmas *)
-Lemma cons_glu_sub_pred_helper {P} (pred_P : PredicativeSig P) : forall {anns Γ Sb Γ' σ ρ A a sa typ_rel exp_rel M c},
-    {{ EG Γ ∈ glu_ctx_env pred_P anns ↘ Sb }} ->
-    {{ Γ' ⊢s σ ® ρ ∈ Sb }} ->
-    {{ ⟪ pred_P ⟫ Γ @ anns ⊩ A @ sa }} ->
-    {{ ⟦ A ⟧ ρ ↘ a }} ->
-    {{ DG a ∈ glu_typ_elem pred_P sa ↘ typ_rel ↘ exp_rel }} ->
-    {{ Γ' ⊢ M : A[σ] ® c ∈ exp_rel }} ->
-    {{ Γ' ⊢s σ,,M ® ρ ↦ c ∈ cons_glu_sub_pred pred_P sa Γ A Sb }}.
-Proof.
-  intros * ? ? HA **.
-  pose proof glu_rel_typ_to_wf_typ_or_wf_exp_of_sort HA as HAofSort.
-  destruct sa;
-    destruct HAofSort as [Heq | [s' [Heq HAs']]]; inversion Heq; subst;
-    mauto 3.
-Qed.
+(* (* Move to LogicalRelation/Lemmas *) *)
+(* Lemma cons_glu_sub_pred_helper {P} (pred_P : PredicativeSig P) : forall {anns Γ Sb Γ' σ ρ A a sa typ_rel exp_rel M c}, *)
+(*     {{ EG Γ ∈ glu_ctx_env pred_P anns ↘ Sb }} -> *)
+(*     {{ Γ' ⊢s σ ® ρ ∈ Sb }} -> *)
+(*     {{ ⟪ pred_P ⟫ Γ @ anns ⊩ A @ sa }} -> *)
+(*     {{ ⟦ A ⟧ ρ ↘ a }} -> *)
+(*     {{ DG a ∈ glu_typ_elem pred_P sa ↘ typ_rel ↘ exp_rel }} -> *)
+(*     {{ Γ' ⊢ M : A[σ] ® c ∈ exp_rel }} -> *)
+(*     {{ Γ' ⊢s σ,,M ® ρ ↦ c ∈ cons_glu_sub_pred pred_P sa Γ A Sb }}. *)
+(* Proof. *)
+(*   intros * ? ? HA **. *)
+(*   pose proof glu_rel_typ_to_wf_typ_or_wf_exp_of_sort HA as HAofSort. *)
+(*   destruct sa; *)
+(*     destruct HAofSort as [Heq | [s' [Heq HAs']]]; inversion Heq; subst; *)
+(*     mauto 3. *)
+(* Qed. *)
 
-#[export]
-Hint Resolve cons_glu_sub_pred_helper : mcpts.
+(* #[export] *)
+(* Hint Resolve cons_glu_sub_pred_helper : mcpts. *)
 
-Lemma wf_sub_eq_sub_decompose_double_q_with_id_double_extend {P} : forall {Γ : ctx P} {Γ' σ A B M N},
-    {{ Γ, A ⊢ B }} ->
-    {{ Γ' ⊢s σ : Γ }} ->
-    {{ Γ' ⊢ M : A[σ] }} ->
-    {{ Γ' ⊢ N : B[σ,,M] }} ->
-    {{ Γ' ⊢s (q (q σ))∘(Id,,M,,N) ≈ σ,,M,,N : Γ, A, B }}.
-Proof.
-  intros.
-  gen_presups.
-  assert {{ Γ ⊢ A }} by mauto 3.
-  assert {{ Γ', A[σ] ⊢s q σ : Γ, A }} by mauto 3.
-  assert {{ Γ' ⊢s Id,,M : Γ', A[σ] }} by mauto 3.
-  assert {{ Γ' ⊢s (q σ)∘(Id,,M) ≈ σ,,M : Γ, A }} by mauto 3.
-  assert {{ Γ' ⊢ B[q σ][Id,,M] }} by mauto 3.
-  assert {{ Γ' ⊢ B[q σ][Id,,M] ≈ B[σ,,M] }} by mauto 3.
-  assert {{ Γ' ⊢ N : B[q σ][Id,,M] }} by mauto 3.
-  assert {{ Γ' ⊢ N : B[(q σ)∘(Id,,M)] }} by mauto 3.
-  assert {{ Γ' ⊢s Id,,M,,N : Γ', A[σ], B[q σ] }} by mauto 3.
-  assert {{ Γ' ⊢s (q (q σ))∘(Id,,M,,N) : Γ, A, B }} by mauto 3.
-  transitivity {{{ (q σ)∘(Id,,M),,N }}}; mauto 3.
-Qed.  
+(* Lemma wf_sub_eq_sub_decompose_double_q_with_id_double_extend {P} : forall {Γ : ctx P} {Γ' σ A B M N}, *)
+(*     {{ Γ, A ⊢ B }} -> *)
+(*     {{ Γ' ⊢s σ : Γ }} -> *)
+(*     {{ Γ' ⊢ M : A[σ] }} -> *)
+(*     {{ Γ' ⊢ N : B[σ,,M] }} -> *)
+(*     {{ Γ' ⊢s (q (q σ))∘(Id,,M,,N) ≈ σ,,M,,N : Γ, A, B }}. *)
+(* Proof. *)
+(*   intros. *)
+(*   gen_presups. *)
+(*   assert {{ Γ ⊢ A }} by mauto 3. *)
+(*   assert {{ Γ', A[σ] ⊢s q σ : Γ, A }} by mauto 3. *)
+(*   assert {{ Γ' ⊢s Id,,M : Γ', A[σ] }} by mauto 3. *)
+(*   assert {{ Γ' ⊢s (q σ)∘(Id,,M) ≈ σ,,M : Γ, A }} by mauto 3. *)
+(*   assert {{ Γ' ⊢ B[q σ][Id,,M] }} by mauto 3. *)
+(*   assert {{ Γ' ⊢ B[q σ][Id,,M] ≈ B[σ,,M] }} by mauto 3. *)
+(*   assert {{ Γ' ⊢ N : B[q σ][Id,,M] }} by mauto 3. *)
+(*   assert {{ Γ' ⊢ N : B[(q σ)∘(Id,,M)] }} by mauto 3. *)
+(*   assert {{ Γ' ⊢s Id,,M,,N : Γ', A[σ], B[q σ] }} by mauto 3. *)
+(*   assert {{ Γ' ⊢s (q (q σ))∘(Id,,M,,N) : Γ, A, B }} by mauto 3. *)
+(*   transitivity {{{ (q σ)∘(Id,,M),,N }}}; mauto 3. *)
+(* Qed.   *)
 
-#[export]
-Hint Resolve wf_sub_eq_sub_decompose_double_q_with_id_double_extend : mcpts.
+(* #[export] *)
+(* Hint Resolve wf_sub_eq_sub_decompose_double_q_with_id_double_extend : mcpts. *)
   
 Lemma glu_rel_exp_natrec_succ_helper {P} (pred_P : PredicativeSig P) : forall {sa anns Γ SbΓ A MZ MS Γ' M M' m' σ ρ am typ_rel exp_rel sn} {r : Ru_nat P sn},
     {{ EG Γ ∈ glu_ctx_env pred_P anns ↘ SbΓ }} ->
@@ -460,41 +459,41 @@ Proof.
 Qed.
 
 
-Lemma cons_glu_sub_pred_q_helper {P} (pred_P : PredicativeSig P) : forall {so anns Γ SbΓ Γ' σ ρ A a},
-    {{ EG Γ ∈ glu_ctx_env pred_P anns ↘ SbΓ }} ->
-    {{ Γ' ⊢s σ ® ρ ∈ SbΓ }} ->
-    {{ ⟪ pred_P ⟫ Γ @ anns ⊩ A @ so }} ->
-    {{ ⟦ A ⟧ ρ ↘ a }} ->
-    {{ Γ', A[σ] ⊢s q σ ® ρ ↦ ⇑! a (length Γ') ∈ cons_glu_sub_pred pred_P so Γ A SbΓ }}.
-Proof.
-  intros * ? ? HA ?.
-  destruct so;
-    [ assert {{ Γ ⊢ A }} by mauto 2 | assert {{ Γ ⊢ A : Sort@s }} by mauto 3];
-    invert_glu_rel_typ HA;
-    handle_functional_glu_ctx_env P;
+(* Lemma cons_glu_sub_pred_q_helper {P} (pred_P : PredicativeSig P) : forall {so anns Γ SbΓ Γ' σ ρ A a}, *)
+(*     {{ EG Γ ∈ glu_ctx_env pred_P anns ↘ SbΓ }} -> *)
+(*     {{ Γ' ⊢s σ ® ρ ∈ SbΓ }} -> *)
+(*     {{ ⟪ pred_P ⟫ Γ @ anns ⊩ A @ so }} -> *)
+(*     {{ ⟦ A ⟧ ρ ↘ a }} -> *)
+(*     {{ Γ', A[σ] ⊢s q σ ® ρ ↦ ⇑! a (length Γ') ∈ cons_glu_sub_pred pred_P so Γ A SbΓ }}. *)
+(* Proof. *)
+(*   intros * ? ? HA ?. *)
+(*   destruct so; *)
+(*     [ assert {{ Γ ⊢ A }} by mauto 2 | assert {{ Γ ⊢ A : Sort@s }} by mauto 3]; *)
+(*     invert_glu_rel_typ HA; *)
+(*     handle_functional_glu_ctx_env P; *)
 
-    assert {{ Γ' ⊢s σ : Γ }} by mauto 2;
-    assert {{ ⊢ Γ', A[σ] }} by mauto 4;
-    assert {{ Γ', A[σ] ⊢w Wk : Γ' }} by mauto 2;
-    [assert (glu_rel_typ_with_sub pred_P so_None Γ' A σ ρ) by mauto 2 |
-      assert (glu_rel_typ_with_sub pred_P (so_Some s) Γ' A σ ρ) by mauto 2];
-    inversion H6;
-    simplify_evals.
-  - eapply cons_glu_sub_pred_helper_unsorted; mauto 2.
-    + eapply glu_ctx_env_sub_monotone; eassumption.
-    + assert {{ Γ', A[σ] ⊢s Wk : Γ' }} by mauto 2.
-      assert {{ Γ', A[σ] ⊢ A[σ∘Wk] ≈ A[σ][Wk] }} as -> by mauto 3.
-      eapply var0_glu_typ_elem; eassumption.
-  - eapply cons_glu_sub_pred_helper_sorted; mauto 2.
-    + eapply glu_ctx_env_sub_monotone; eassumption.
-    + assert {{ Γ', A[σ] ⊢s Wk : Γ' }} by mauto 2.
-      assert {{ Γ', A[σ] ⊢ A[σ∘Wk] ≈ A[σ][Wk] : Sort@s }} as -> by mauto 3.
-      inversion H8; subst.
-      eapply var0_glu_elem; eassumption.
-Qed.
+(*     assert {{ Γ' ⊢s σ : Γ }} by mauto 2; *)
+(*     assert {{ ⊢ Γ', A[σ] }} by mauto 4; *)
+(*     assert {{ Γ', A[σ] ⊢w Wk : Γ' }} by mauto 2; *)
+(*     [assert (glu_rel_typ_with_sub pred_P so_None Γ' A σ ρ) by mauto 2 | *)
+(*       assert (glu_rel_typ_with_sub pred_P (so_Some s) Γ' A σ ρ) by mauto 2]; *)
+(*     inversion H6; *)
+(*     simplify_evals. *)
+(*   - eapply cons_glu_sub_pred_helper_unsorted; mauto 2. *)
+(*     + eapply glu_ctx_env_sub_monotone; eassumption. *)
+(*     + assert {{ Γ', A[σ] ⊢s Wk : Γ' }} by mauto 2. *)
+(*       assert {{ Γ', A[σ] ⊢ A[σ∘Wk] ≈ A[σ][Wk] }} as -> by mauto 3. *)
+(*       eapply var0_glu_typ_elem; eassumption. *)
+(*   - eapply cons_glu_sub_pred_helper_sorted; mauto 2. *)
+(*     + eapply glu_ctx_env_sub_monotone; eassumption. *)
+(*     + assert {{ Γ', A[σ] ⊢s Wk : Γ' }} by mauto 2. *)
+(*       assert {{ Γ', A[σ] ⊢ A[σ∘Wk] ≈ A[σ][Wk] : Sort@s }} as -> by mauto 3. *)
+(*       inversion H8; subst. *)
+(*       eapply var0_glu_elem; eassumption. *)
+(* Qed. *)
 
-#[local]
-Hint Resolve cons_glu_sub_pred_q_helper : mcpts.
+(* #[local] *)
+(* Hint Resolve cons_glu_sub_pred_q_helper : mcpts. *)
 
 Lemma cons_glu_sub_pred_q_nat_helper {P} (pred_P : PredicativeSig P) : forall {anns Γ SbΓ Γ' σ ρ s} {r : Ru_nat P s},
     {{ EG Γ ∈ glu_ctx_env pred_P anns ↘ SbΓ }} ->
@@ -505,7 +504,7 @@ Proof.
   assert {{ ⟪ pred_P ⟫ ⊩ Γ @ anns }} by (eexists; eassumption).
   assert {{ ⟪ pred_P ⟫ Γ @ anns ⊩ ℕ : Sort@s @ ^so_None }} as Hℕ by mauto 3.
   assert {{ ⟦ ℕ ⟧ ρ ↘ ℕ }} by mauto 3.
-  assert {{ Γ', ℕ[σ] ⊢s q σ ® ρ ↦ ⇑! ℕ (length Γ') ∈ cons_glu_sub_pred pred_P (so_Some s) Γ {{{ ℕ }}} SbΓ }} by mauto 3.
+  assert {{ Γ', ℕ[σ] ⊢s q σ ® ρ ↦ ⇑! ℕ (length Γ') ∈ cons_glu_sub_pred pred_P (so_Some s) Γ {{{ ℕ }}} SbΓ }} by mauto 3 using cons_glu_sub_pred_q_helper.
   assert {{ Γ' ⊢ ℕ[σ] ≈ ℕ : Sort@s }} by (econstructor; mauto 4).
   assert {{ EG Γ, ℕ ∈ glu_ctx_env pred_P ((so_Some s)::anns) ↘ cons_glu_sub_pred pred_P (so_Some s) Γ {{{ ℕ }}} SbΓ }}.
   {
@@ -707,7 +706,7 @@ Proof.
         rename ρ' into ρ;
         rename a into aΓ''
     end.
-    assert {{ Γ'', ℕ, A[q (σ∘τ)] ⊢s q (q (σ∘τ)) ® (ρ ↦ ⇑! ℕ (length Γ'')) ↦ ⇑! aΓ'' (length {{{ Γ'', ℕ }}}) ∈ SbΓℕA }} by (unfold SbΓℕA; mauto 3).
+    assert {{ Γ'', ℕ, A[q (σ∘τ)] ⊢s q (q (σ∘τ)) ® (ρ ↦ ⇑! ℕ (length Γ'')) ↦ ⇑! aΓ'' (length {{{ Γ'', ℕ }}}) ∈ SbΓℕA }} by (unfold SbΓℕA; mauto 3 using cons_glu_sub_pred_q_helper).
     assert (glu_rel_typ_with_sub pred_P sa {{{ Γ'', ℕ }}} A {{{ q (σ∘τ) }}}
               d{{{ ρ ↦ ⇑! ℕ (length Γ'') }}}) as Hglu_typ_unsorted by mauto 2.
     inversion Hglu_typ_unsorted; subst.
@@ -862,17 +861,17 @@ Proof.
 Qed.
 
 
-Lemma glu_nat_resp_subtyp {P} {s} (r : Ru_nat P s) : forall (Γ : ctx P) M a,
-    glu_nat r Γ M a ->
-    forall s' (r' : Ru_nat P s'),
-      st_subtyp s s' ->
-      glu_nat r' Γ M a.
-Proof.
-  induction 1; intros; mauto 3.
-Qed.
+(* Lemma glu_nat_resp_subtyp {P} {s} (r : Ru_nat P s) : forall (Γ : ctx P) M a, *)
+(*     glu_nat r Γ M a -> *)
+(*     forall s' (r' : Ru_nat P s'), *)
+(*       st_subtyp s s' -> *)
+(*       glu_nat r' Γ M a. *)
+(* Proof. *)
+(*   induction 1; intros; mauto 3. *)
+(* Qed. *)
 
-#[export]
-Hint Resolve glu_nat_resp_subtyp : mcpts.
+(* #[export] *)
+(* Hint Resolve glu_nat_resp_subtyp : mcpts. *)
 
 
 Lemma glu_rel_exp_natrec {P} (pred_P : PredicativeSig P) : forall {sn sa sa' sa'' anns Γ A MZ MS M} {r : Ru_nat P sn},

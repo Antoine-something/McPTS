@@ -133,3 +133,31 @@ Qed.
 Hint Resolve wf_sub_eq_q_compose : mcpts.
 #[export]
 Hint Rewrite -> @wf_sub_eq_q_compose using mauto 4 : mcpts.
+
+(* Moved from Soundness/NatCases.v *)
+Lemma wf_sub_eq_sub_decompose_double_q_with_id_double_extend {P} : forall {Γ : ctx P} {Γ' σ A B M N},
+    {{ Γ, A ⊢ B }} ->
+    {{ Γ' ⊢s σ : Γ }} ->
+    {{ Γ' ⊢ M : A[σ] }} ->
+    {{ Γ' ⊢ N : B[σ,,M] }} ->
+    {{ Γ' ⊢s (q (q σ))∘(Id,,M,,N) ≈ σ,,M,,N : Γ, A, B }}.
+Proof.
+  intros.
+  gen_presups.
+  assert {{ Γ ⊢ A }} by mauto 3.
+  assert {{ Γ', A[σ] ⊢s q σ : Γ, A }} by mauto 3.
+  assert {{ Γ' ⊢s Id,,M : Γ', A[σ] }} by mauto 3.
+  assert {{ Γ' ⊢s (q σ)∘(Id,,M) ≈ σ,,M : Γ, A }} by mauto 3.
+  assert {{ Γ' ⊢ B[q σ][Id,,M] }} by mauto 3.
+  assert {{ Γ' ⊢ B[q σ][Id,,M] ≈ B[(q σ)∘(Id,,M)] }} by mauto 3.
+  assert {{ Γ' ⊢ B[(q σ)∘(Id,,M)] ≈ B[σ,,M] }} by mauto 3.
+  assert {{ Γ' ⊢ B[q σ][Id,,M] ≈ B[σ,,M] }} by mauto 3.
+  assert {{ Γ' ⊢ N : B[q σ][Id,,M] }} by mauto 3.
+  assert {{ Γ' ⊢ N : B[(q σ)∘(Id,,M)] }} by mauto 3.
+  assert {{ Γ' ⊢s Id,,M,,N : Γ', A[σ], B[q σ] }} by mauto 3.
+  assert {{ Γ' ⊢s (q (q σ))∘(Id,,M,,N) : Γ, A, B }} by mauto 3.
+  transitivity {{{ (q σ)∘(Id,,M),,N }}}; mauto 3.
+Qed.  
+
+#[export]
+Hint Resolve wf_sub_eq_sub_decompose_double_q_with_id_double_extend : mcpts.

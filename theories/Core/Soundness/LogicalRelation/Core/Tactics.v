@@ -36,3 +36,34 @@ Ltac simpl_glu_rel :=
   apply_equiv_left;
   destruct_all;
   gen_presups.
+
+Ltac rewrite_predicate_equivalence_left :=
+  repeat match goal with
+    | H : ?R1 <∙> ?R2 |- _ =>
+        try setoid_rewrite H;
+        (on_all_hyp: fun H' => assert_fails (unify H H'); unmark H; setoid_rewrite H in H');
+        let T := type of H in
+        fold (id T) in H
+    end; unfold id in *.
+
+Ltac rewrite_predicate_equivalence_right :=
+  repeat match goal with
+    | H : ?R1 <∙> ?R2 |- _ =>
+        try setoid_rewrite <- H;
+        (on_all_hyp: fun H' => assert_fails (unify H H'); unmark H; setoid_rewrite <- H in H');
+        let T := type of H in
+        fold (id T) in H
+    end; unfold id in *.
+
+Ltac clear_predicate_equivalence :=
+  repeat match goal with
+    | H : ?R1 <∙> ?R2 |- _ =>
+        (unify R1 R2; clear H) + (is_var R1; clear R1 H) + (is_var R2; clear R2 H)
+    end.
+
+Ltac apply_predicate_equivalence :=
+  clear_predicate_equivalence;
+  rewrite_predicate_equivalence_right;
+  clear_predicate_equivalence;
+  rewrite_predicate_equivalence_left;
+  clear_predicate_equivalence.

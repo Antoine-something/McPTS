@@ -2,7 +2,6 @@ From Coq Require Import Relation_Definitions RelationClasses.
 From Equations Require Import Equations.
 
 From McPTS Require Import LibTactics PtsSignature Base.
-From McPTS.Core.Syntactic Require Import SystemAnnotated.
 From McPTS.Core.Syntactic.Weakening Require Export Definitions.
 From McPTS.Core.Semantic Require Export PER.
 
@@ -497,6 +496,11 @@ Variant glu_rel_typ_with_sub {P} (pred_P : PredicativeSig P) so Γ' A σ ρ : Pr
         {{ Γ' ⊢ A[σ] ® typ_rel }} ->
         glu_rel_typ_with_sub pred_P so Γ' A σ ρ }.
 
+Definition glu_rel_typ_resp_sub_env {P} (pred_P : PredicativeSig P) so Sb A :=
+  forall Γ' σ ρ,
+    {{ Γ' ⊢s σ ® ρ ∈ Sb }} ->
+    glu_rel_typ_with_sub pred_P so Γ' A σ ρ.
+Arguments glu_rel_typ_resp_sub_env {P} pred_P so Sb A/.
 
 (** Gluing model for contexts and substitutions *)
 Definition nil_glu_sub_pred {P} : glu_sub_pred P :=
@@ -518,7 +522,7 @@ Variant cons_glu_sub_pred {P} (pred_P : PredicativeSig P) (so : SortOption P) Γ
         {{ Γ' ⊢s σ ® ρ ∈ cons_glu_sub_pred pred_P so Γ A TSb }} }.
 
 
-Inductive glu_ctx_env {P} (pred_P : PredicativeSig P) : ctx_anns P -> glu_sub_pred P -> ctx P -> Prop :=
+Inductive glu_ctx_env {P} (pred_P : PredicativeSig P) : list (SortOption P) -> glu_sub_pred P -> ctx P -> Prop :=
 | glu_ctx_env_nil :
   `{ forall Sb,
         Sb <∙> nil_glu_sub_pred ->

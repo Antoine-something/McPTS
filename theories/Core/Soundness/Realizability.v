@@ -1,94 +1,12 @@
 From Coq Require Import Nat.
 
 From McPTS Require Import PtsSignature LibTactics Base.
+From McPTS.Core.Syntactic Require Import Corollaries.
 From McPTS.Core.Semantic Require Import Realizability.
 From McPTS.Core.Soundness.LogicalRelation Require Export Core.
 Import Domain_Notations.
 
 Open Scope list_scope.
-
-Lemma wf_ctx_sub_ctx_lookup {P} : forall n (A : typ P) Γ,
-    {{ #n : A ∈ Γ }} ->
-    forall Γ',
-      {{ ⊢ Γ' ⊆ Γ }} ->
-      exists Γ'1 A0 Γ'2 A',
-        Γ' = Γ'1 ++ A0 :: Γ'2 /\
-          n = length Γ'1 /\
-          A' = iter (S n) (fun A => {{{ A[Wk] }}}) A0 /\
-          {{ #n : A' ∈ Γ' }} /\
-          {{ Γ' ⊢ A' ⊆ A }}.
-Proof.
-  induction 1; intros; progressive_inversion.
-  - exists nil.
-    repeat eexists; mauto 4.    
-  - edestruct IHctx_lookup as [Γ'1 [? [? [? [? [? [? []]]]]]]]; mauto.
-    exists (A0 :: Γ'1). subst.
-    repeat eexists; mauto 4.
-Qed.
-
-Lemma var_arith {P} : forall (Γ1 Γ2 : ctx P) (A : typ P),
-    length (Γ1 ++ A :: Γ2) - length Γ2 - 1 = length Γ1.
-Proof.
-  intros.
-  rewrite List.length_app.
-  simpl.
-  lia.
-Qed.
-
-Lemma var_weaken_gen {P} : forall (Γ' : ctx P) (σ : sub P) (Γ : ctx P),
-    {{ Γ' ⊢w σ : Γ }} ->
-    forall Γ1 Γ2 A0,
-      Γ = Γ1 ++ A0 :: Γ2 ->
-      {{ Γ' ⊢ #(length Γ1)[σ] ≈ #(length Γ' - length Γ2 - 1) : ^(iter (S (length Γ1)) (fun A => {{{ A[Wk] }}}) A0)[σ] }}.
-Proof.
-  induction 1; intros; subst; gen_presups.
-  - pose proof (app_ctx_vlookup _ _ _ _ ltac:(eassumption) eq_refl) as Hvar.
-    pose proof (app_ctx_lookup Γ1 A0 Γ2 (length Γ1) ltac:(reflexivity)).
-    assert {{ ⊢ ^ (app Γ1 {{{ Γ2, A0 }}}) }} by mauto.
-    pose proof (presup_ctx_lookup_typ H1 H0).
-    assert {{ ^(app Γ1 {{{ Γ2, A0 }}}) ⊢ ^(iter (S (length Γ1)) (fun T : exp P => {{{ T[Wk] }}}) A0) }} by (eapply presup_wf_exp; mauto).
-    clear_dups.
-    apply wf_sub_id_inversion in Hτ.
-    pose proof (wf_ctx_subtyp_length Hτ).
-    transitivity {{{ #(length Γ1)[^(@a_id P)] }}}; mauto 3.
-    replace (length Γ) with (length (Γ1 ++ {{{ Γ2, A0 }}})) by lia.
-    rewrite var_arith.
-    eapply wf_exp_eq_conv'; [eapply wf_exp_eq_sub_id; mauto 3 |].
-    transitivity {{{ ^(iter (S (length Γ1)) (fun T : exp P => {{{ T[Wk] }}}) A0)[Id] }}}; mauto.
-
-  - pose proof (app_ctx_vlookup _ _ _ _ HΓ'0 eq_refl) as Hvar.
-    pose proof (app_ctx_lookup Γ1 A0 Γ2 _ eq_refl).
-    clear_dups.
-    assert {{ ⊢ Γ', A }} by mauto 3.
-    assert {{ Γ', A ⊢s Wk : ^(Γ1 ++ {{{ Γ2, A0 }}}) }} by mauto 3.
-    transitivity {{{ #(length Γ1)[Wk∘τ] }}}; [mauto 4 |].
-    assert {{ Γ ⊢ ^ (iter (S (length Γ1)) (fun A1 : exp P => {{{ A1[Wk] }}}) A0)[Wk∘τ] ≈ ^ (iter (S (length Γ1)) (fun A1 : exp P => {{{ A1[Wk] }}}) A0)[σ] }} by mauto 4.
-    eapply wf_exp_eq_conv'; mauto 2.
-
-    etransitivity; [eapply wf_exp_eq_sub_compose; mauto 3 |].
-    pose proof (wf_ctx_subtyp_length H0).
-    assert {{ Γ ⊢ ^ (iter (S (length Γ1)) (fun A1 : exp P => {{{ A1[Wk] }}}) A0)[Wk][τ] ≈ ^ (iter (S (length Γ1)) (fun A1 : exp P => {{{ A1[Wk] }}}) A0)[Wk∘τ] }} by mauto 4.
-    eapply wf_exp_eq_conv'; mauto 2.
-
-    deepexec (@wf_ctx_sub_ctx_lookup P) ltac:(fun H => destruct H as [Γ1' [? [Γ2' [? [-> [? [-> []]]]]]]]).
-    repeat rewrite List.length_app in *.
-
-    etransitivity.
-    + assert {{ ⊢ ^ (app Γ1' {{{ Γ2',x }}}) }} by mauto 3.
-      eapply wf_exp_eq_sub_cong; [| eapply wf_exp_eq_conv |mauto 3];
-        mauto 3.
-        
-    + replace (length Γ1) with (length Γ1') in * by lia.
-      clear_refl_eqs.
-      replace (length Γ2) with (length Γ2') by (simpl in *; lia).
-      eapply wf_exp_eq_conv.
-      * eapply IHweakening with (Γ1 := A :: _).
-        reflexivity.
-      * assert {{ ^(app Γ1' {{{ Γ2', x }}}), A ⊢s Wk : ^(app Γ1' {{{ Γ2', x }}}) }} by mauto 3.
-        mauto 4.
-      * eapply wf_typ_subtyp_sub; mauto 3.
-        eapply wf_typ_subtyp_sub; mauto 3.
-Qed.
 
 Lemma var_glu_elem_bot {P} (pred_P : PredicativeSig P) : forall a s typ_rel exp_rel Γ A,
     {{ DG a ∈ glu_sort_elem pred_P s ↘ typ_rel ↘ exp_rel }} ->
@@ -265,7 +183,7 @@ Proof.
       assert {{ Γ' ⊢ M[σ] N : OT[σ,,N] }} by mauto 3.
       trivial.
     + econstructor; mauto 2.
-    + eapply H35; mauto 2.
+    + eapply H35; mauto 2. (* H35 : OP n equiv_n <∙> x n H0 *)
     + mauto using domain_app_per.
     + intros.
       saturate_weakening_escape.
@@ -456,7 +374,7 @@ Proof.
   eapply realize_glu_sort_elem_gen; eauto.
 Qed.
 
-Theorem realize_glu_sort_elem_bot {P} (pred_P : PredicativeSig P) : forall a s typ_rel exp_rel,
+Corollary realize_glu_sort_elem_bot {P} (pred_P : PredicativeSig P) : forall a s typ_rel exp_rel,
     {{ DG a ∈ glu_sort_elem pred_P s ↘ typ_rel ↘ exp_rel }} ->
     forall Γ A M m,
       {{ Γ ⊢ M : A ® m ∈ glu_elem_bot pred_P (so_Some s) a }} ->
@@ -466,7 +384,7 @@ Proof.
   eapply realize_glu_sort_elem_gen; eauto.
 Qed.
 
-Theorem realize_glu_sort_elem_top {P} (pred_P : PredicativeSig P) : forall a s typ_rel exp_rel,
+Corollary realize_glu_sort_elem_top {P} (pred_P : PredicativeSig P) : forall a s typ_rel exp_rel,
     {{ DG a ∈ glu_sort_elem pred_P s ↘ typ_rel ↘ exp_rel }} ->
     forall Γ A M m,
       {{ Γ ⊢ M : A ® m ∈ exp_rel }} ->
@@ -521,16 +439,19 @@ Proof.
     + simpl_glu_rel; eassumption.
     + econstructor; mauto 2.
     + simpl_glu_rel.
-      inversion_clear H5.
+      match_by_head (@read_typ) ltac:(fun H => inversion_clear H).
       transitivity {{{ Sort@s[σ] }}}; mauto 3.
-    + inversion_clear H.
-      inversion_clear H2.
-      inversion_clear H3.
-      inversion_clear H7.
+    + match_by_head (@glu_elem_bot) ltac:(fun H => inversion_clear H).
+      match_by_head (@glu_typ_elem) ltac:(fun H => invert_glu_typ_elem H).      
       handle_functional_glu_sort_elem P.
-      simpl in H8.
-      simpl.
-      split; mauto 2.
+      inversion H.
+      on_all_hyp: ltac:(fun H => match type of H with
+                              | d{{{ Sort@?s }}} = d{{{ Sort@?s' }}} => inversion H; subst
+                              end).
+      rename s2 into s.
+      simpl_glu_rel.
+      simpl in *.
+      split; [eassumption|].
       do 2 eexists; split.
       * glu_sort_elem_econstructor; mauto 2; reflexivity.
       * simpl.
@@ -539,9 +460,12 @@ Proof.
         assert {{ Γ' ⊢ A[σ] ≈ Sort@s[σ] }} by mauto 3.
         assert {{ Γ' ⊢ A[σ] ≈ Sort@s }} by mauto 4.
         enough {{ Γ' ⊢ M[σ] ≈ A' : A[σ] }}; mauto 2.
-    + inversion_clear H.
-      inversion_clear H2.
+    + match_by_head (@glu_typ_elem) ltac:(fun H => invert_glu_typ_elem H).
       simpl_glu_rel.
+      on_all_hyp: ltac:(fun H => match type of H with
+                              | d{{{ Sort@?s }}} = d{{{ Sort@?s' }}} => inversion H; subst
+                              end).
+      rename s1 into s.
       assert {{ Γ ⊢ M ® glu_typ_top_of_sort pred_P s m }} as [] by mauto 3.
       econstructor.
       * mauto 3.
@@ -550,18 +474,17 @@ Proof.
         eassumption.
       * mauto 2.
       * intros.
-        inversion_clear H10. (* H10 : {{ Rnf ⇓ Sort @ s m in length Γ' ↘ W }} *)
+        match_by_head (@read_nf) ltac:(fun H => inversion_clear H).
         assert {{ Γ' ⊢ A[σ] ≈ Sort@s[σ] }} by mauto 3.
         assert {{ Γ' ⊢ A[σ] ≈ Sort@s }} as -> by mauto 4.
         mauto 3.
 
-  - assert (glu_sort_elem pred_P s typ_rel exp_rel a) by eassumption.
-    eapply realize_glu_sort_elem_gen in H0.
+  - assert (glu_sort_elem pred_P s typ_rel exp_rel a) as Hglu by eassumption.
+    eapply realize_glu_sort_elem_gen in Hglu.
     destruct_conjs.
     repeat split; intros; mauto 3.
     + enough (glu_typ_top pred_P a Γ A) as HA by (destruct HA; eassumption).
       enough (glu_typ_top_of_sort pred_P s a Γ A) by (eapply glu_typ_top_of_sort_implies_glu_typ_top; mauto 2).
-      eapply H0; mauto 3.
       assert (per_sort pred_P s a a) as [] by mauto 2.
       mauto 3.
     + enough (glu_typ_top pred_P a Γ A) as HA by (destruct HA; mauto 2).
@@ -593,7 +516,7 @@ Proof.
   eapply realize_glu_typ_elem_gen; eauto.
 Qed.
 
-Theorem realize_glu_typ_elem_top {P} (pred_P : PredicativeSig P) : forall a so typ_rel exp_rel,
+Corollary realize_glu_typ_elem_top {P} (pred_P : PredicativeSig P) : forall a so typ_rel exp_rel,
     {{ DG a ∈ glu_typ_elem pred_P so ↘ typ_rel ↘ exp_rel }} ->
     forall Γ A M m,
       {{ Γ ⊢ M : A ® m ∈ exp_rel }} ->

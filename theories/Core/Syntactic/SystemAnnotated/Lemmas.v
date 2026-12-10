@@ -281,3 +281,24 @@ Qed.
 #[export]
 Hint Resolve completeness_wf_ctx_ann completeness_wf_exp_ann completeness_wf_typ_ann completeness_wf_sub_ann : mcpts.
 
+Lemma wf_typ_ann_of_sort_implies_wf_exp_ann {P} : forall {Γ : ctx P} {anns A s},
+    {{ Γ @ anns ⊫ A @ ^(so_Some s) }} ->
+    {{ Γ @ anns ⊫ A : Sort@s @ ^(so_None) }}.
+Proof.
+  intros * HA.
+  assert {{ ⊫ Γ @ anns }} by (eapply presup_wf_typ_ann; mauto 2).
+  dependent induction HA; mauto 3.
+  assert {{ ⊫ Γ' @ annsΓ' }} by (eapply presup_wf_typ_ann; mauto 2).
+  specialize (IHHA annsΓ' A0 s ltac:(reflexivity) ltac:(reflexivity) ltac:(reflexivity) ltac:(eassumption)).  
+  assert {{ Γ' @ annsΓ' ⊫ Sort@s @ ^so_None }} by mauto 3.
+  assert {{ Γ @ anns ⊫ Sort@s @ ^so_None }} by mauto 3.
+  eapply wf_exp_conv_ann with (A := {{{ Sort@s[σ] }}}); mauto 3.
+Qed.
+
+Corollary wf_typ_ann_of_sort_implies_wf_exp_of_sort {P} : forall {Γ : ctx P} {anns A s},
+    {{ Γ @ anns ⊫ A @ ^(so_Some s) }} ->
+    {{ Γ ⊢ A : Sort@s }}.
+Proof.
+  intros * ?%wf_typ_ann_of_sort_implies_wf_exp_ann; mauto 2.
+Qed.
+
