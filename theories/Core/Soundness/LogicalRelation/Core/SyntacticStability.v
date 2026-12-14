@@ -479,3 +479,107 @@ Proof.
     [rewrite <- HAσA'σ | rewrite -> HAσA'σ];
     mauto.
 Qed.
+
+(** ** Corollaries to quickly compose/decompose substitutions in gluing relations *)
+Lemma glu_typ_elem_typ_rel_sub_compose_decompose {P} (pred_P : PredicativeSig P) : forall {so a typ_rel exp_rel Γ A σ σ'},
+    {{ DG a ∈ glu_typ_elem pred_P so ↘ typ_rel ↘ exp_rel }} ->
+    {{ Γ ⊢ A[σ∘σ'] ® typ_rel }} ->
+    {{ Γ ⊢ A[σ][σ'] ® typ_rel }}.
+Proof.
+  intros.
+  inversion H; subst.
+  - assert {{ Γ ⊢ A[σ∘σ'] }} by (eapply glu_typ_elem_typ_escape; mauto 3).
+    assert {{ Γ ⊢ A[σ∘σ'] ≈ A[σ][σ'] }} as <- by mauto 3.
+    eapply glu_typ_elem_none_typ_resp_typ_eq; mauto 2.
+  - assert {{ Γ ⊢ A[σ∘σ'] : Sort@s }} by (eapply glu_sort_elem_sort_lvl; mauto 3).
+    assert {{ Γ ⊢ A[σ∘σ'] ≈ A[σ][σ'] : Sort@s }} as <- by mauto 3.
+    mauto 3.
+Qed.
+
+Lemma glu_typ_elem_typ_rel_sub_sub_compose {P} (pred_P : PredicativeSig P) : forall {so a typ_rel exp_rel Γ A σ σ'},
+    {{ DG a ∈ glu_typ_elem pred_P so ↘ typ_rel ↘ exp_rel }} ->
+    {{ Γ ⊢ A[σ][σ'] ® typ_rel }} ->    
+    {{ Γ ⊢ A[σ∘σ'] ® typ_rel }}.
+Proof.
+  intros.
+  inversion H; subst.
+  - assert {{ Γ ⊢ A[σ][σ'] }} by (eapply glu_typ_elem_typ_escape; mauto 3).
+    assert {{ Γ ⊢ A[σ∘σ'] ≈ A[σ][σ'] }} as -> by mauto 4.
+    eapply glu_typ_elem_none_typ_resp_typ_eq; mauto 2.
+  - assert {{ Γ ⊢ A[σ][σ'] : Sort@s }} by (eapply glu_sort_elem_sort_lvl; mauto 3).
+    assert {{ Γ ⊢ A[σ∘σ'] ≈ A[σ][σ'] : Sort@s }} as -> by mauto 3.
+    mauto 3.
+Qed.
+
+Lemma glu_typ_elem_exp_rel_trm_sub_sub_compose {P} (pred_P : PredicativeSig P) : forall {so a typ_rel exp_rel Γ A M σ σ' m},
+    {{ DG a ∈ glu_typ_elem pred_P so ↘ typ_rel ↘ exp_rel }} ->
+    {{ Γ ⊢ M[σ][σ'] : A ® m ∈ exp_rel }} ->
+    {{ Γ ⊢ M[σ∘σ'] : A ® m ∈ exp_rel }}.
+Proof.
+  intros.
+  assert {{ Γ ⊢ M[σ][σ'] : A }} by (eapply glu_typ_elem_trm_escape; mauto 2).
+  assert {{ Γ ⊢ M[σ][σ'] ≈ M[σ∘σ'] : A }} by mauto 3.
+  eapply glu_typ_elem_trm_resp_exp_eq; mauto 2.
+Qed.
+
+Lemma glu_typ_elem_exp_rel_trm_compose_decompose {P} (pred_P : PredicativeSig P) : forall {so a typ_rel exp_rel Γ A M σ σ' m},
+    {{ DG a ∈ glu_typ_elem pred_P so ↘ typ_rel ↘ exp_rel }} ->
+    {{ Γ ⊢ M[σ∘σ'] : A ® m ∈ exp_rel }} ->
+    {{ Γ ⊢ M[σ][σ'] : A ® m ∈ exp_rel }}.
+Proof.
+  intros.
+  assert {{ Γ ⊢ M[σ∘σ'] : A }} by (eapply glu_typ_elem_trm_escape; mauto 2).
+  assert {{ Γ ⊢ M[σ][σ'] ≈ M[σ∘σ'] : A }} by mauto 3.
+  eapply glu_typ_elem_trm_resp_exp_eq; mauto 2.
+Qed.
+
+Lemma glu_typ_elem_exp_rel_typ_sub_sub_compose {P} (pred_P : PredicativeSig P) : forall {so a typ_rel exp_rel Γ A M σ σ' m},
+    {{ DG a ∈ glu_typ_elem pred_P so ↘ typ_rel ↘ exp_rel }} ->
+    {{ Γ ⊢ M : A[σ][σ'] ® m ∈ exp_rel }} ->
+    {{ Γ ⊢ M : A[σ∘σ'] ® m ∈ exp_rel }}.
+Proof.
+  intros * [] HM.
+  - simpl_glu_rel.
+    split; mauto 3.
+    eauto.
+  - assert {{ Γ ⊢ A[σ][σ'] : Sort@s }} by (eapply glu_sort_elem_trm_sort_lvl; mauto 2).
+    assert {{ Γ ⊢ A[σ][σ'] ≈ A[σ∘σ'] : Sort@s }} by mauto 3.
+    eapply glu_sort_elem_trm_resp_typ_exp_eq; mauto 2.
+Qed.
+
+Lemma glu_typ_elem_exp_rel_typ_compose_decompose {P} (pred_P : PredicativeSig P) : forall {so a typ_rel exp_rel Γ A M σ σ' m},
+    {{ DG a ∈ glu_typ_elem pred_P so ↘ typ_rel ↘ exp_rel }} ->
+    {{ Γ ⊢ M : A[σ∘σ'] ® m ∈ exp_rel }} ->
+    {{ Γ ⊢ M : A[σ][σ'] ® m ∈ exp_rel }}.
+Proof.
+  intros * [] HM.
+  - simpl_glu_rel.
+    split; mauto 4.
+  - assert {{ Γ ⊢ A[σ∘σ'] : Sort@s }} by (eapply glu_sort_elem_trm_sort_lvl; mauto 2).
+    assert {{ Γ ⊢ A[σ][σ'] ≈ A[σ∘σ'] : Sort@s }} by mauto 3.
+    eapply glu_sort_elem_trm_resp_typ_exp_eq; mauto 2.
+Qed.
+
+(** ** Stability for [glu_ctx_env] *)
+Lemma glu_ctx_env_sub_resp_ctx_eq {P} (pred_P : PredicativeSig P) : forall {so Γ Sb},
+    {{ EG Γ ∈ glu_ctx_env pred_P so ↘ Sb }} ->
+    forall {Γ' Γ'' σ ρ},
+      {{ Γ' ⊢s σ ® ρ ∈ Sb }} ->
+      {{ ⊢ Γ' ≈ Γ'' }} ->
+      {{ Γ'' ⊢s σ ® ρ ∈ Sb }}.
+Proof.
+  induction 1; intros * HSb Hctxeq;
+    apply_predicate_equivalence;
+    simpl in *;
+    mauto 4; destruct_by_head (@cons_glu_sub_pred P);
+    econstructor; mauto 5;
+    rewrite <- Hctxeq; eassumption.
+Qed.
+
+Add Parametric Morphism {P} (pred_P : PredicativeSig P) anns Sb Γ (H : glu_ctx_env pred_P anns Sb Γ) : Sb
+    with signature wf_ctx_eq ==> eq ==> eq ==> iff as glu_ctx_env_sub_morphism_iff1.
+Proof.
+  intros.
+  split; intros; eapply glu_ctx_env_sub_resp_ctx_eq; mauto.
+Qed.
+

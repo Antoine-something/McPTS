@@ -2,6 +2,7 @@ From Coq Require Import Equivalence Morphisms Morphisms_Prop Morphisms_Relations
 
 From McPTS Require Import PtsSignature LibTactics Base.
 From McPTS.Core.Syntactic Require Import Corollaries.
+From McPTS.Core.Semantic Require Import Realizability.
 From McPTS.Core.Soundness.LogicalRelation Require Import Definitions.
 From McPTS.Core.Soundness.LogicalRelation.Core Require Import Tactics NatLemmas SyntacticEscape SyntacticStability.
 From McPTS.Core.Syntactic.Weakening Require Export Lemmas.
@@ -9,7 +10,6 @@ Import Domain_Notations.
 
 (** * Extrema lemmas *)
 (** Consists mostly of rewrite rules for the extrema relations, and one simple lemma about them *)
-
 Lemma glu_typ_top_of_sort_implies_glu_typ_top {P} (pred_P : PredicativeSig P) : forall {Γ : ctx P} {s a A},
     {{ Γ ⊢ A ® glu_typ_top_of_sort pred_P s a }} ->
     {{ Γ ⊢ A ® glu_typ_top pred_P a }}.
@@ -18,7 +18,8 @@ Proof.
   econstructor; mauto 3.
 Qed.
 
-(** Rewrite rules for glu_elem_bot under syntactic equalities *)
+(** ** Rewrite rules for glu_elem_bot *)
+(** Rewrite under syntactic equalities *)
 Add Parametric Morphism {P} (pred_P : PredicativeSig P) so a : (glu_elem_bot pred_P so a)
     with signature wf_ctx_eq ==> eq ==> eq ==> eq ==> iff as glu_elem_bot_morphism_iff1.
 Proof.
@@ -70,8 +71,22 @@ Proof.
     mauto 3.
 Qed.
 
+(** Rewrite under per_bot *)
+Add Parametric Morphism {P} (pred_P : PredicativeSig P) s a Γ A M : (glu_elem_bot pred_P s a Γ A M)
+    with signature per_bot ==> iff as glu_elem_bot_morphism_iff4.
+Proof.
+  intros m m' Hmm' *.
+  split; intros []; econstructor; mauto 3;
+    try (etransitivity; mauto 4);
+    intros;
+    specialize (Hmm' (length Γ')) as [? []];
+    functional_read_rewrite_clear;
+    mauto.
+Qed.
 
-(** ** Rewrite rules for glu_elem_top under syntactic equalities *)
+
+(** ** Rewrite rules for glu_elem_top *)
+(** Rewrite under syntactic equalities *)
 Add Parametric Morphism {P} (pred_P : PredicativeSig P) so a : (glu_elem_top pred_P so a)
     with signature wf_ctx_eq ==> eq ==> eq ==> eq ==> iff as glu_elem_top_morphism_iff1.
 Proof.
@@ -121,6 +136,21 @@ Proof.
     [rewrite <- HMσM'σ | rewrite -> HMσM'σ];
     mauto.
 Qed.
+
+(** Rewrite under PERs *)
+Add Parametric Morphism {P} (pred_P : PredicativeSig P) s a Γ A M R (H : per_sort_elem pred_P s R a a) : (glu_elem_top pred_P (so_Some s) a Γ A M)
+    with signature R ==> iff as glu_elem_top_morphism_iff4.
+Proof.
+  intros m m' Hmm' *.
+  split; intros []; econstructor; mauto 3;
+    pose proof (per_elem_then_per_top H Hmm') as Hmm'';
+    try (etransitivity; mauto 4);
+    intros;
+    specialize (Hmm'' (length Γ')) as [? []];
+    functional_read_rewrite_clear;
+    mauto.
+Qed.
+
 
 (** ** Rewrite rules for glu_typ_top_of_sort under syntactic equalities *)
 Add Parametric Morphism {P} (pred_P : PredicativeSig P) s a : (glu_typ_top_of_sort pred_P s a)

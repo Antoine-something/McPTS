@@ -320,3 +320,31 @@ Proof.
   inversion_clear H.
   eapply per_sort_elem_pi_lowering; mauto 2.
 Qed.
+
+(** Basic inversion for per_typ_elem *)
+Lemma per_typ_elem_sort_inversion {P} (pred_P : PredicativeSig P) : forall s a R,
+    {{ DF Sort@s ≈ a ∈ per_typ_elem pred_P ↘ R }} ->
+    (a = d{{{ Sort@s }}}) /\ (R <~> per_sort pred_P s).
+Proof.
+  intros * Hper.
+  inversion Hper; subst;
+    [| invert_per_sort_elems];
+    split; try reflexivity; eassumption.
+Qed.
+
+Lemma per_typ_elem_sort_inversion' {P} (pred_P : PredicativeSig P) : forall s a R,
+    {{ DF a ≈ Sort@s ∈ per_typ_elem pred_P ↘ R }} ->
+    (a = d{{{ Sort@s }}}) /\ (R <~> per_sort pred_P s).
+Proof.
+  intros * Hper.
+  symmetry in Hper.
+  eapply per_typ_elem_sort_inversion; eassumption.
+Qed.
+
+Ltac invert_per_typ_elem_sort H :=
+  match type of H with
+  | {{ DF Sort@?s ≈ ^?a ∈ per_typ_elem ?pred_P ↘ ?R }} =>
+      pose proof (per_typ_elem_sort_inversion pred_P s a R H) as []; subst
+  | {{ DF ^?a ≈ Sort@?s ∈ per_typ_elem ?pred_P ↘ ?R }} =>
+      pose proof (per_typ_elem_sort_inversion' pred_P s a R H) as []; subst
+  end.

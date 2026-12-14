@@ -1,9 +1,10 @@
 From Coq Require Import Equivalence Morphisms Morphisms_Prop Morphisms_Relations Relation_Definitions RelationClasses.
 
 From McPTS Require Import PtsSignature LibTactics Base.
+From McPTS.Core Require Import Completeness.
 From McPTS.Core.Syntactic Require Import Corollaries.
 From McPTS.Core.Soundness.LogicalRelation Require Import Definitions.
-From McPTS.Core.Soundness.LogicalRelation.Core Require Import Tactics NatLemmas.
+From McPTS.Core.Soundness.LogicalRelation.Core Require Import Tactics NatLemmas SyntacticEscape Functionality.
 From McPTS.Core.Syntactic.Weakening Require Export Lemmas.
 Import Domain_Notations.
 
@@ -132,4 +133,42 @@ Proof.
     eapply glu_sort_elem_per_sort; mauto 3.
   - intros.
     eapply glu_sort_elem_per_typ_elem; mauto 3.
+Qed.
+
+(** ** Escape results for contexts *)
+Lemma glu_ctx_env_per_ctx_env {P} (pred_P : PredicativeSig P) : forall {anns Γ Sb},
+    {{ EG Γ ∈ glu_ctx_env pred_P anns ↘ Sb }} ->
+    exists env_rel, {{ EF Γ ≈ Γ ∈ per_ctx_env pred_P ↘ env_rel }}.
+Proof.
+  intros.
+  enough {{ ⟪ pred_P ⟫ ⊨ Γ }} by eassumption.
+  mauto 3 using completeness_fundamental_ctx.
+Qed.
+
+#[export]
+Hint Resolve glu_ctx_env_per_ctx_env : mcpts.
+
+Lemma glu_ctx_env_per_env {P} (pred_P : PredicativeSig P) : forall {anns Γ Sb env_rel Γ' σ ρ},
+    {{ EG Γ ∈ glu_ctx_env pred_P anns ↘ Sb }} ->
+    {{ EF Γ ≈ Γ ∈ per_ctx_env pred_P ↘ env_rel }} ->
+    {{ Γ' ⊢s σ ® ρ ∈ Sb }} ->
+    {{ Dom ρ ≈ ρ ∈ env_rel }}.
+Proof.
+  intros * Hglu Hper.
+  gen ρ σ Γ' env_rel.
+  induction Hglu; intros;
+    invert_per_ctx_env Hper;
+    apply_predicate_equivalence;
+    handle_per_ctx_env_irrel;
+    mauto 3.
+
+  - inversion_clear_by_head (@cons_glu_sub_pred P).
+    assert {{ Dom ρ ↯ ≈ ρ ↯ ∈ tail_rel }} by intuition.
+    destruct_rel_typ.
+    handle_per_typ_elem_irrel.
+    assert (exists typ_rel' exp_rel', {{ DG a ∈ glu_typ_elem pred_P so ↘ typ_rel' ↘ exp_rel' }}) as [? []] by mauto 3.
+
+    eexists; eauto.
+    handle_functional_glu_typ_elem P.
+    eapply glu_typ_elem_per_elem; mauto.
 Qed.

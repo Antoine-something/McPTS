@@ -158,3 +158,24 @@ Ltac invert_glu_typ_elem H :=
   | {{ DG ^?a ∈ glu_typ_elem ?pred_P (so_Some ?s) ↘ ?typ_rel ↘ ?exp_rel }} =>
       eapply (glu_typ_elem_some_inversion pred_P s a typ_rel exp_rel) in H
   end.
+
+(** ** Helpful corollary when dealing with pi *)
+Lemma glu_typ_elem_exp_rel_glu_sort_elem_typ_rel {P} (pred_P : PredicativeSig P) : forall {so s typ_rel exp_rel IP IEL Γ K A a},
+    glu_typ_elem pred_P so typ_rel exp_rel d{{{ Sort @ s }}} ->
+    glu_sort_elem pred_P s IP IEL a ->
+    exp_rel Γ K A a ->
+    IP Γ A.
+Proof.
+  intros.
+  dependent destruction H.
+  - simpl_glu_rel.
+    handle_functional_glu_sort_elem P.
+    eassumption.
+  - invert_glu_sort_elem H.
+    simpl_glu_rel.
+    unfold glu_sort_typ_rec in *.
+    deex.
+    destruct_conjs.
+    handle_functional_glu_sort_elem P.
+    eassumption.
+Qed.

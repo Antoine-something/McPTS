@@ -173,7 +173,7 @@ Lemma glu_rel_sub_conv_helper {P} (pred_P : PredicativeSig P) : forall {anns ann
     (Sb -∙> Sb').
 Proof.
   intros.
-  eapply glu_ctx_env_resp_per_ctx_helper; mauto 2.
+  eapply glu_ctx_env_resp_ctx_subtyp; mauto 2.
 Qed.
 
 Lemma glu_rel_sub_conv {P} (pred_P : PredicativeSig P) : forall {anns Γ σ anns' Γ' anns'' Γ''},

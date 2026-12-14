@@ -165,6 +165,30 @@ Proof.
   eapply glu_sort_elem_trm_escape_typ; mauto 2.
 Qed.
 
+(** ** Escape lemmas for context and environment relations *)
+Lemma glu_ctx_env_wf_ctx {P} (pred_P : PredicativeSig P) : forall anns Γ Sb,
+    {{ EG Γ ∈ glu_ctx_env pred_P anns ↘ Sb }} ->
+    {{ ⊢ Γ }}.
+Proof.
+  induction 1; intros; mauto 3.
+Qed.
+
+Lemma glu_ctx_env_sub_escape {P} (pred_P : PredicativeSig P) : forall anns Γ Sb,
+    {{ EG Γ ∈ glu_ctx_env pred_P anns ↘ Sb }} ->
+    forall Γ' σ ρ,
+      {{ Γ' ⊢s σ ® ρ ∈ Sb }} ->
+      {{ Γ' ⊢s σ : Γ }}.
+Proof.
+  induction 1; intros;
+    simpl_glu_rel;
+    destruct_by_head (@cons_glu_sub_pred P);
+    eassumption.
+Qed.
+
+#[export]
+Hint Resolve glu_ctx_env_wf_ctx glu_ctx_env_sub_escape : mcpts.
+
+
 Ltac saturate_glu_trm_typ1 :=
   match goal with
   | H : glu_sort_elem _ _ _ ?exp_rel _ _,
@@ -198,6 +222,14 @@ Ltac saturate_glu_info1 :=
   | H : glu_typ_elem _ ?so _ ?exp_rel _ _,
       H1 : ?exp_rel _ _ _ _ |- _ =>
       pose proof (glu_typ_elem_trm_escape _ _ _ _ _ H _ _ _ _ H1);
+      fail_if_dup
+  | H : glu_ctx_env _ _ ?Sb _,
+      H1 : ?Sb _ _ _ |- _ =>
+      pose proof (glu_ctx_env_sub_escape _ _ _ _ H _ _ _ H1);
+      pose proof (glu_ctx_env_wf_ctx _ _ _ _ H);
+      fail_if_dup
+  | H : glu_ctx_env _ _ ?Sb _ |- _ =>
+      pose proof (glu_ctx_env_wf_ctx _ _ _ _ H);
       fail_if_dup
   end.
 

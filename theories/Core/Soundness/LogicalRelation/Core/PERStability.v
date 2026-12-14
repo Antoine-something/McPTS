@@ -2,10 +2,13 @@ From Coq Require Import Equivalence Morphisms Morphisms_Prop Morphisms_Relations
 
 From McPTS Require Import PtsSignature LibTactics Base.
 From McPTS.Core.Syntactic Require Import Corollaries.
+From McPTS.Core.Semantic Require Import PER.
 From McPTS.Core.Soundness.LogicalRelation Require Import Definitions.
-From McPTS.Core.Soundness.LogicalRelation.Core Require Import Tactics BasicRewrite NatLemmas SortConstructor Functionality Inversion.
+From McPTS.Core.Soundness.LogicalRelation.Core Require Import Tactics BasicRewrite NatLemmas SortConstructor PEREscape Functionality Inversion.
 From McPTS.Core.Syntactic.Weakening Require Export Lemmas.
 Import Domain_Notations.
+
+(** * Stability of gluing model under PER equivalence *)
 
 #[local]
 Ltac resp_per_IH :=
@@ -16,7 +19,8 @@ Ltac resp_per_IH :=
             end);
   eauto; intuition.
 
-
+(** ** Stability of glu_sort_elem under per_sort_elem *)
+(** This is the main lemma, it asserts that not only is glu_sort_elem respects PER equivalence, but the output gluing relation for expressions also respect the output PERs *)
 Lemma glu_sort_elem_resp_per_sort_elem {P} (pred_P : PredicativeSig P) : forall s a a' R,
     {{ DF a ≈ a' ∈ per_sort_elem pred_P s ↘ R }} ->
     forall typ_rel exp_rel,
@@ -44,7 +48,6 @@ Proof.
     simpl in *;
     destruct_all;
     mauto 3.
-  
   
   - repeat split; eauto.
     unfold glu_sort_typ_rec in *.
@@ -114,7 +117,7 @@ Proof.
     mauto.
 Qed.
 
-Lemma glu_sort_elem_resp_per_sort {P} (pred_P : PredicativeSig P) : forall s a a' typ_rel exp_rel,
+Corollary glu_sort_elem_resp_per_sort {P} (pred_P : PredicativeSig P) : forall s a a' typ_rel exp_rel,
     {{ Dom a ≈ a' ∈ per_sort pred_P s }} ->
     {{ DG a ∈ glu_sort_elem pred_P s ↘ typ_rel ↘ exp_rel }} ->
     {{ DG a' ∈ glu_sort_elem pred_P s ↘ typ_rel ↘ exp_rel }}.
@@ -124,7 +127,7 @@ Proof.
   intuition.
 Qed.
 
-Lemma glu_sort_elem_resp_per_elem {P} (pred_P : PredicativeSig P) : forall s a a' R typ_rel exp_rel Γ M A m m',
+Corollary glu_sort_elem_resp_per_elem {P} (pred_P : PredicativeSig P) : forall s a a' R typ_rel exp_rel Γ M A m m',
     {{ DF a ≈ a' ∈ per_sort_elem pred_P s ↘ R }} ->
     {{ DG a ∈ glu_sort_elem pred_P s ↘ typ_rel ↘ exp_rel }} ->
     {{ Γ ⊢ M : A ® m ∈ exp_rel }} ->
@@ -133,6 +136,45 @@ Lemma glu_sort_elem_resp_per_elem {P} (pred_P : PredicativeSig P) : forall s a a
 Proof.
   intros * H ?.
   eapply glu_sort_elem_resp_per_sort_elem in H; eauto.
+  intuition.
+Qed.
+
+(** ** Stability of glu_sort_elem under per_typ_elem *)
+Lemma glu_sort_elem_resp_per_typ_elem {P} (pred_P : PredicativeSig P) : forall s a a' R,
+    {{ DF a ≈ a' ∈ per_typ_elem pred_P ↘ R }} ->
+    forall typ_rel exp_rel,
+    {{ DG a ∈ glu_sort_elem pred_P s ↘ typ_rel ↘ exp_rel }} ->
+    {{ DG a' ∈ glu_sort_elem pred_P s ↘ typ_rel ↘ exp_rel }} /\
+      (forall Γ M A m m',
+          {{ Γ ⊢ M : A ® m ∈ exp_rel }} ->
+          {{ Dom m ≈ m' ∈ R }} ->
+          {{ Γ ⊢ M : A ® m' ∈ exp_rel }}).
+Proof.
+  intros.
+  assert {{ Dom a ≈ a ∈ per_sort pred_P s }} as [R'] by mauto 2.
+  assert {{ DF a ≈ a' ∈ per_sort_elem pred_P s ↘ R }} by mauto 2.
+  eapply glu_sort_elem_resp_per_sort_elem; mauto 2.
+Qed.
+
+Corollary glu_sort_elem_resp_per_typ {P} (pred_P : PredicativeSig P) : forall s a a' typ_rel exp_rel,
+    {{ Dom a ≈ a' ∈ per_typ pred_P }} ->
+    {{ DG a ∈ glu_sort_elem pred_P s ↘ typ_rel ↘ exp_rel }} ->
+    {{ DG a' ∈ glu_sort_elem pred_P s ↘ typ_rel ↘ exp_rel }}.
+Proof.
+  intros * [? H] ?.
+  eapply glu_sort_elem_resp_per_typ_elem in H; eauto.
+  intuition.
+Qed.
+
+Corollary glu_sort_elem_resp_per_typ_elem_out {P} (pred_P : PredicativeSig P) : forall s a a' R typ_rel exp_rel Γ M A m m',
+    {{ DF a ≈ a' ∈ per_typ_elem pred_P ↘ R }} ->
+    {{ DG a ∈ glu_sort_elem pred_P s ↘ typ_rel ↘ exp_rel }} ->
+    {{ Γ ⊢ M : A ® m ∈ exp_rel }} ->
+    {{ Dom m ≈ m' ∈ R }} ->
+    {{ Γ ⊢ M : A ® m' ∈ exp_rel }}.
+Proof.
+  intros * H ?.
+  eapply glu_sort_elem_resp_per_typ_elem in H; eauto.
   intuition.
 Qed.
 
@@ -155,6 +197,122 @@ Proof with mautosolve.
   symmetry; mauto.
 Qed.
 
+Add Parametric Morphism {P} (pred_P : PredicativeSig P) s : (glu_sort_elem pred_P s)
+    with signature glu_typ_pred_equivalence P ==> glu_exp_pred_equivalence P ==> per_typ pred_P ==> iff as glu_sort_elem_per_typ_morphism_iff.
+Proof with mautosolve.
+  intros typ_rel typ_rel' HPP' exp_rel exp_rel' HElEl' a a' Haa'.
+  rewrite HPP', HElEl'.
+  split; intros; eapply glu_sort_elem_resp_per_typ; mauto.
+  symmetry; eassumption.
+Qed.
+
+Add Parametric Morphism {P} (pred_P : PredicativeSig P) s R : (glu_sort_elem pred_P s)
+    with signature glu_typ_pred_equivalence P ==> glu_exp_pred_equivalence P ==> per_typ_elem pred_P R ==> iff as glu_sort_elem_per_typ_morphism_iff'.
+Proof with mautosolve.
+  intros typ_rel typ_rel' HPP' exp_rel exp_rel' HElEl' **.
+  rewrite HPP', HElEl'.
+  split; intros; eapply glu_sort_elem_resp_per_typ; mauto.
+  symmetry; mauto.
+Qed.
+
+
+(** ** Stability of glu_typ_elem under per_typ_elem *)
+Lemma glu_typ_elem_resp_per_typ_elem {P} (pred_P : PredicativeSig P) : forall so a a' R,
+    {{ DF a ≈ a' ∈ per_typ_elem pred_P ↘ R }} ->
+    forall typ_rel exp_rel,
+    {{ DG a ∈ glu_typ_elem pred_P so ↘ typ_rel ↘ exp_rel }} ->
+    {{ DG a' ∈ glu_typ_elem pred_P so ↘ typ_rel ↘ exp_rel }} /\
+      (forall Γ M A m m',
+          {{ Γ ⊢ M : A ® m ∈ exp_rel }} ->
+          {{ Dom m ≈ m' ∈ R }} ->
+          {{ Γ ⊢ M : A ® m' ∈ exp_rel }}).
+Proof.
+  intros [] * Hper * Hglu;
+    invert_glu_typ_elem Hglu; subst.
+  - invert_per_typ_elem_sort Hper.
+    
+    split; [econstructor; mauto 2 |].
+    intros.
+    simpl_glu_rel.
+    split; [eassumption|].
+    do 2 eexists; split; mauto 2.
+    eapply glu_sort_elem_resp_per_sort; mauto 2.
+    eexists; eassumption.
+  - split; [econstructor; mauto 2 |].
+    + eapply glu_sort_elem_resp_per_sort; mauto 2.
+      assert (per_sort pred_P s a a) as [R'] by mauto 2.
+      assert (per_sort_elem pred_P s R a a') by mauto 2.
+      eexists; eassumption.
+    + intros.
+      eapply glu_sort_elem_resp_per_typ_elem_out; mauto 2.
+Qed.
+
+Corollary glu_typ_elem_resp_per_typ {P} (pred_P : PredicativeSig P) : forall so a a' typ_rel exp_rel,
+    {{ Dom a ≈ a' ∈ per_typ pred_P }} ->
+    {{ DG a ∈ glu_typ_elem pred_P so ↘ typ_rel ↘ exp_rel }} ->
+    {{ DG a' ∈ glu_typ_elem pred_P so ↘ typ_rel ↘ exp_rel }}.
+Proof.
+  intros * [? H] ?.
+  eapply glu_typ_elem_resp_per_typ_elem in H; eauto.
+  intuition.
+Qed.
+
+Corollary glu_typ_elem_resp_per_typ_elem_out {P} (pred_P : PredicativeSig P) : forall so a a' R typ_rel exp_rel Γ M A m m',
+    {{ DF a ≈ a' ∈ per_typ_elem pred_P ↘ R }} ->
+    {{ DG a ∈ glu_typ_elem pred_P so ↘ typ_rel ↘ exp_rel }} ->
+    {{ Γ ⊢ M : A ® m ∈ exp_rel }} ->
+    {{ Dom m ≈ m' ∈ R }} ->
+    {{ Γ ⊢ M : A ® m' ∈ exp_rel }}.
+Proof.
+  intros * H ?.
+  eapply glu_typ_elem_resp_per_typ_elem in H; eauto.
+  intuition.
+Qed.
+
+(** *** Morphism instances for [glu_typ_elem] *)
+(* This could probably be done in SortConstructor, but it is useful to have 'invert_glu-typ_elem', which comes later *)
+Add Parametric Morphism {P} (pred_P : PredicativeSig P) so : (glu_typ_elem pred_P so)
+    with signature glu_typ_pred_equivalence P ==> glu_exp_pred_equivalence P ==> eq ==> iff as simple_glu_typ_elem_morphism_iff.
+Proof with mautosolve.
+  destruct so.
+  - intros typ_rel typ_rel' ? exp_rel exp_rel' ? a.
+    split; intro Horig;
+      invert_glu_typ_elem Horig;
+      subst.
+    + econstructor; mauto 2.
+      * etransitivity; [symmetry |]; try eassumption.
+      * etransitivity; [symmetry |]; try eassumption.
+    + econstructor; mauto 2.
+      * etransitivity; try eassumption.
+      * etransitivity; try eassumption.
+  - intros typ_rel typ_rel' ? exp_rel exp_rel' ? a.
+    split; intro Horig;
+      invert_glu_typ_elem Horig;
+      subst.
+    + econstructor.
+      rewrite <- H; rewrite <- H0; eassumption.
+    + econstructor.
+      rewrite H; rewrite H0; eassumption.
+Qed.  
+  
+Add Parametric Morphism {P} (pred_P : PredicativeSig P) so : (glu_typ_elem pred_P so)
+    with signature glu_typ_pred_equivalence P ==> glu_exp_pred_equivalence P ==> per_typ pred_P ==> iff as glu_typ_elem_per_typ_morphism_iff.
+Proof with mautosolve.
+  intros typ_rel typ_rel' HPP' exp_rel exp_rel' HElEl' a a' Haa'.
+  rewrite HPP', HElEl'.
+  split; intros; eapply glu_typ_elem_resp_per_typ; mauto.
+  symmetry; eassumption.
+Qed.
+
+Add Parametric Morphism {P} (pred_P : PredicativeSig P) so R : (glu_typ_elem pred_P so)
+    with signature glu_typ_pred_equivalence P ==> glu_exp_pred_equivalence P ==> per_typ_elem pred_P R ==> iff as glu_typ_elem_per_typ_morphism_iff'.
+Proof with mautosolve.
+  intros typ_rel typ_rel' HPP' exp_rel exp_rel' HElEl' **.
+  rewrite HPP', HElEl'.
+  split; intros; eapply glu_typ_elem_resp_per_typ; mauto.
+  symmetry; mauto.
+Qed.
+
 Ltac saturate_glu_by_per1 :=
   match goal with
   | H : glu_sort_elem ?pred_P ?s ?typ_rel ?exp_rel ?a,
@@ -165,13 +323,27 @@ Ltac saturate_glu_by_per1 :=
       H1 : per_sort_elem ?pred_P ?s _ ?a ?a' |- _ =>
       assert (glu_sort_elem pred_P s typ_rel exp_rel a) by (rewrite H1; eassumption);
       fail_if_dup
+  | H : glu_sort_elem ?pred_P ?s ?typ_rel ?exp_rel ?a,
+      H1 : per_typ_elem ?pred_P _ ?a ?a' |- _ =>
+      assert (glu_sort_elem pred_P s typ_rel exp_rel a') by (rewrite <- H1; eassumption);
+      fail_if_dup
+  | H : glu_sort_elem ?pred_P ?s ?typ_rel ?exp_rel ?a',
+      H1 : per_typ_elem ?pred_P _ ?a ?a' |- _ =>
+      assert (glu_sort_elem pred_P s typ_rel exp_rel a) by (rewrite H1; eassumption);
+      fail_if_dup
+  | H : glu_typ_elem ?pred_P ?so ?typ_rel ?exp_rel ?a,
+      H1 : per_typ_elem ?pred_P _ ?a ?a' |- _ =>
+      assert (glu_typ_elem pred_P so typ_rel exp_rel a') by (rewrite <- H1; eassumption);
+      fail_if_dup
+  | H : glu_typ_elem ?pred_P ?so ?typ_rel ?exp_rel ?a',
+      H1 : per_typ_elem ?pred_P _ ?a ?a' |- _ =>
+      assert (glu_typ_elem pred_P so typ_rel exp_rel a) by (rewrite H1; eassumption);
+      fail_if_dup
   end.
 
 Ltac saturate_glu_by_per :=
   clear_dups;
   repeat saturate_glu_by_per1.
-
-
 
 Lemma per_sort_glu_sort_elem {P} (pred_P : PredicativeSig P) : forall s a,
     {{ Dom a ≈ a ∈ per_sort pred_P s }} ->
@@ -238,3 +410,43 @@ Qed.
 
 #[export]
 Hint Resolve per_sort_elem_glu_sort_elem : mcpts.
+
+
+(** ** Corollaries: Functionality holds under PER equivalence *)
+Lemma glu_sort_elem_per_sort_typ_iff {P} (pred_P : PredicativeSig P) : forall {s a a' typ_rel typ_rel' exp_rel exp_rel'},
+    {{ Dom a ≈ a' ∈ per_sort pred_P s }} ->
+    {{ DG a ∈ glu_sort_elem pred_P s ↘ typ_rel ↘ exp_rel }} ->
+    {{ DG a' ∈ glu_sort_elem pred_P s ↘ typ_rel' ↘ exp_rel' }} ->
+    (typ_rel <∙> typ_rel') /\ (exp_rel <∙> exp_rel').
+Proof.
+  intros * Hper **.
+  eapply functional_glu_sort_elem;
+    [eassumption | rewrite Hper];
+    eassumption.
+Qed.
+
+
+Lemma glu_sort_elem_per_typ_iff {P} (pred_P : PredicativeSig P) : forall {s a a' typ_rel typ_rel' exp_rel exp_rel'},
+    {{ Dom a ≈ a' ∈ per_typ pred_P }} ->
+    {{ DG a ∈ glu_sort_elem pred_P s ↘ typ_rel ↘ exp_rel }} ->
+    {{ DG a' ∈ glu_sort_elem pred_P s ↘ typ_rel' ↘ exp_rel' }} ->
+    (typ_rel <∙> typ_rel') /\ (exp_rel <∙> exp_rel').
+Proof.
+  intros * [R Hper] **.
+  saturate_glu_by_per.
+  handle_functional_glu_sort_elem P.
+  split; reflexivity.
+Qed.
+
+Lemma glu_typ_elem_per_typ_iff {P} (pred_P : PredicativeSig P) : forall {so a a' typ_rel typ_rel' exp_rel exp_rel'},
+    {{ Dom a ≈ a' ∈ per_typ pred_P  }} ->
+    {{ DG a ∈ glu_typ_elem pred_P so ↘ typ_rel ↘ exp_rel }} ->
+    {{ DG a' ∈ glu_typ_elem pred_P so ↘ typ_rel' ↘ exp_rel' }} ->
+    (typ_rel <∙> typ_rel') /\ (exp_rel <∙> exp_rel').
+Proof.
+  intros * [R Hper] **.
+  saturate_glu_by_per.
+  handle_functional_glu_typ_elem P.
+  split; reflexivity.
+Qed.
+

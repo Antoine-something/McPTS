@@ -214,8 +214,8 @@ Proof.
     
   - intros Hlookup.
     inversion Hlookup; subst.
-    assert {{ ⟪ pred_P ⟫ ⊩ Γ @ anns0 }} by (eexists; mauto 2).
-    assert {{ ⟪ pred_P ⟫ Γ @ anns0 ⊩ #n : A @ so }} as Hxn by mauto 2.
+    assert {{ ⟪ pred_P ⟫ ⊩ Γ @ anns }} by (eexists; mauto 2).
+    assert {{ ⟪ pred_P ⟫ Γ @ anns ⊩ #n : A @ so }} as Hxn by mauto 2.
     pose proof Hxn as [SbΓ' []].
     handle_functional_glu_ctx_env P.
     econstructor; split; [econstructor|]; mauto; try reflexivity.
@@ -328,7 +328,7 @@ Proof.
   destruct_glu_rel_typ_with_sub.
   econstructor; mauto 3.
 
-  enough {{ SubT a <: a0 ∈ per_subtyp pred_P }} by (eapply glu_typ_elem_per_subtyp_trm_if'; mauto 3).
+  enough {{ SubT a <: a0 ∈ per_subtyp pred_P }} by (eapply glu_typ_elem_per_subtyp_trm_if'; mauto 2; mauto 3).
   
   assert {{ ⟪ pred_P ⟫ Γ ⊨ A ⊆ A' }} as [env_relΓ [? rel_subtyp]] by (eapply completeness_fundamental; mauto 2).
   assert (exists ρinit ρinit', initial_env Γ ρinit /\ initial_env Γ ρinit' /\ {{ Dom ρinit ≈ ρinit' ∈ env_relΓ }}) as [ρinit [ρinit']] by (eauto using per_ctx_then_per_env_initial_env).

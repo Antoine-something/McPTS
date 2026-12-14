@@ -168,10 +168,10 @@ Proof.
     clear_pi_sort_eq_and_pred_rel.
     eexists; repeat split; mauto 3.
     eapply H2; eauto.
-    assert (HAs3: {{ Γ ⊢ A : Sort@s }}) by (gen_presup H10; mauto 2).
+    assert (HAs3: {{ Γ ⊢ A : Sort@s }}) by (gen_presup H6; mauto 2). (* H6 : {{ Γ ⊢ A ≈ Π r IT OT : Sort@s }} *)
     assert {{ Γ' ⊢ M[σ] : A[σ] }} by mauto 3.
-    bulky_rewrite_in H28. (* H28 : {{ Γ' ⊢ M[σ] : A[σ] }} *)
-    unshelve (invert_glu_sort_elem H21); try eassumption.
+    bulky_rewrite_in H26. (* H26 : {{ Γ' ⊢ M[σ] : A[σ] }} *)
+    unshelve (invert_glu_sort_elem H19); try eassumption. (* H19 : glu_sort_elem pred_P s (pi_glu_typ_pred r sub_s3_s in_rel IP IEL OP) ... *)
     assert (glu_sort_elem pred_P s2 (OP n equiv_n) (OEL n equiv_n) b) by mauto 2.
     assert (glu_sort_elem pred_P s2 (x n H0) (x0 n H0) b) by mauto 2.
     handle_functional_glu_sort_elem P.
@@ -183,11 +183,11 @@ Proof.
       assert {{ Γ' ⊢ M[σ] N : OT[σ,,N] }} by mauto 3.
       trivial.
     + econstructor; mauto 2.
-    + eapply H35; mauto 2. (* H35 : OP n equiv_n <∙> x n H0 *)
+    + eapply H33; mauto 2. (* H33 : OP n equiv_n <∙> x n H0 *)
     + mauto using domain_app_per.
     + intros.
       saturate_weakening_escape.
-      progressive_invert H37. (* H37 : {{ Rne m ⇓ a n in length Γ'0 ↘ M' }} *)
+      progressive_invert H35. (* H35 : {{ Rne m ⇓ a n in length Γ'0 ↘ M' }} *)
       
       destruct (H15 _ _ _ _ _ ltac:(eassumption) ltac:(eassumption) ltac:(eassumption) H0).
       handle_functional_glu_sort_elem P. 
@@ -224,8 +224,10 @@ Proof.
 
         eapply wf_exp_eq_conv'; mauto 3.
         eapply wf_exp_eq_app_cong'.
-        -- specialize (H19 _ {{{σ ∘ σ0}}} _ ltac:(mauto 3) ltac:(eassumption)).
-           bulky_rewrite_in H19.
+        -- (* H17 : forall (Γ' : list (exp P)) (σ : sub P) (M' : ne P),
+              {{ Γ' ⊢w σ : Γ }} -> {{ Rne m in length Γ' ↘ M' }} -> {{ Γ' ⊢ M[σ] ≈ M' : A[σ] }} *)
+           specialize (H17 _ {{{σ ∘ σ0}}} _ ltac:(mauto 3) ltac:(eassumption)).
+           bulky_rewrite_in H17.
            transitivity {{{ M[σ∘σ0] }}}; mauto 3.
            assert {{ Γ'0 ⊢ (Π r IT OT)[σ∘σ0] ≈ Π r IT[σ∘σ0] OT[q (σ∘σ0)] : Sort@s3 }} as <- by mauto 3.
            symmetry.
@@ -251,7 +253,7 @@ Proof.
       assert {{ Γ ⊢w Id : Γ }} by mauto 3.
       assert (IP Γ {{{ IT[Id] }}}) by mauto 3.
       assert {{ Γ ⊢ IT[Id] ≈ IT : Sort@s1 }} by mauto 3.
-      bulky_rewrite_in H27.
+      bulky_rewrite_in H27. (* H27 : {{ Γ ⊢ IT[Id] ≈ IT : Sort@s1 }} *)
       
       destruct (H11 _ _ _ ltac:(eassumption) ltac:(eassumption)) as [].
       assert {{ Γ' ⊢ IT[σ] ® IP }} by mauto 3.
