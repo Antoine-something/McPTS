@@ -245,8 +245,7 @@ Proof.
   assert (exists e, {{ rec m' ⟦return A | zero -> MZ | succ -> MS end⟧ ρ ↘ e }} /\ {{ Γ' ⊢ R : A[σ,,M'] ® e ∈ exp_rel' }}) as [e' []] by mauto 2.
 
   assert {{ Γ' ⊢ R : A[σ,,M'] }} by (eapply glu_typ_elem_trm_escape; mauto 2).
-  assert {{ Γ' ⊢s Wk∘(σ,,M',,R) ≈ σ,,M' : Γ, ℕ }} as HWkσM'R by mauto 3.
-  
+  assert {{ Γ' ⊢s Wk∘(σ,,M',,R) ≈ σ,,M' : Γ, ℕ }} as HWkσM'R by mauto 3.  
   
   assert (SbΓℕ Γ' {{{ Wk∘(σ,,M',,R) }}} d{{{ ((ρ ↦ m') ↦ e') ↯ }}}) by (rewrite HWkσM'R; mauto 2).
   assert {{ Γ' ⊢s σ,,M',,R ® (ρ ↦ m') ↦ e' ∈ SbΓℕA }} by (eapply cons_glu_sub_pred_helper; mauto 3).
@@ -347,13 +346,7 @@ Lemma glu_rel_exp_natrec_neut_helper {P} (pred_P : PredicativeSig P) : forall {s
         {{ Γ' ⊢ rec M return A[q σ] | zero -> MZ[σ] | succ -> MS[q (q σ)] end : A[σ,,M] ® e ∈ exp_rel }}.
 Proof.
   intros * ? ? HA ? HMZ ? HMS **.
-  assert (sa = so_None \/ exists s, sa = so_Some s /\ {{ Γ, ℕ ⊢ A : Sort@s }}) as HAofSort.
-  {
-    destruct sa.
-    - left; reflexivity.
-    - right; eexists; split; try reflexivity.
-      mauto 3.
-  }
+  pose proof glu_rel_typ_to_wf_typ_or_wf_exp_of_sort HA as HAofSort.
   
   assert {{ Γ ⊢ MZ : A[Id,,zero] }} by mauto 2.
   invert_glu_rel_exp HMZ.
@@ -361,21 +354,16 @@ Proof.
   assert {{ ⟪ pred_P ⟫ Γ @ anns ⊩ ℕ : Sort@sn @ ^so_None }} as Hℕ by mauto 3.
   pose (SbΓℕ := cons_glu_sub_pred pred_P (so_Some sn) Γ {{{ ℕ }}} SbΓ).
   assert {{ EG Γ, ℕ ∈ glu_ctx_env pred_P ((so_Some sn)::anns) ↘ SbΓℕ }} by (invert_glu_rel_exp Hℕ; econstructor; mauto 4; try reflexivity).
-  assert {{ Γ, ℕ ⊢ A }} by mauto 3.
-  pose proof HA.
-  invert_glu_rel_typ HA.
-  assert (forall Γ' σ ρ, SbΓℕ Γ' σ ρ -> glu_rel_typ_with_sub pred_P sa Γ' A σ ρ) by mauto 3.
+  assert {{ Γ' ⊢s σ,,M ® ρ ↦ ⇑ a m ∈ SbΓℕ }} by (unshelve eapply cons_glu_sub_pred_nat_helper; mauto 3).
+  
+  assert {{ Γ, ℕ ⊢ A }} by mauto 2.
+  pose proof HA as HA'.
+  invert_glu_rel_typ HA'.
   pose (SbΓℕA := cons_glu_sub_pred pred_P sa {{{ Γ, ℕ }}} A SbΓℕ).
   assert {{ EG Γ, ℕ, A ∈ glu_ctx_env pred_P (sa::(so_Some sn)::anns) ↘ SbΓℕA }} by (econstructor; mauto 3; reflexivity).
 
-  assert {{ Γ' ⊢s σ,,M ® ρ ↦ ⇑ a m ∈ SbΓℕ }} by (unshelve eapply cons_glu_sub_pred_nat_helper; mauto 3).
-
-  
   assert {{ Γ, ℕ, A ⊢ MS : A[Wk∘Wk,,succ #1] }} by mauto 2.
-  invert_glu_rel_exp HMS.  
-  assert (glu_rel_typ_with_sub pred_P sa Γ' A {{{ σ,,M }}} d{{{ ρ ↦ ⇑ a m }}}) by mauto 2.
-  assert (glu_rel_exp_with_sub pred_P sa Γ' MZ {{{ A[Id,,zero] }}} σ ρ) by mauto 2.
-  
+  invert_glu_rel_exp HMS.
   destruct_glu_rel_typ_with_sub.
   destruct_glu_rel_exp_with_sub.
   simplify_evals.
@@ -395,12 +383,12 @@ Proof.
   assert {{ ⊢ Γ', ℕ, A[q σ] }} by mauto 3.
   assert {{ Γ' ⊢ M : ℕ }} by (unshelve mauto 3; mauto 2).
 
-  assert {{ Γ' ⊢ ℕ : Sort@sn }} by mauto 3.
-  assert {{ Γ' ⊢ ℕ[σ] ≈ ℕ : Sort@sn }} by (econstructor; mauto 2).
-  assert {{ Γ' ⊢ M : ℕ[σ] }} by mauto 3.
-  assert {{ Γ' ⊢ zero : ℕ }} by mauto 3.
-  assert {{ Γ' ⊢ zero[σ] ≈ zero : ℕ }} by mauto 3.
-  assert {{ Γ', ℕ ⊢s q σ : Γ, ℕ }} by mauto 3.
+  assert {{ Γ' ⊢ ℕ : Sort@sn }} by mauto 2.
+  assert {{ Γ' ⊢ ℕ[σ] ≈ ℕ : Sort@sn }} by mauto 2.
+  assert {{ Γ' ⊢ M : ℕ[σ] }} by mauto 2.
+  assert {{ Γ' ⊢ zero : ℕ }} by mauto 2.
+  assert {{ Γ' ⊢ zero[σ] ≈ zero : ℕ }} by mauto 2.
+  assert {{ Γ', ℕ ⊢s q σ : Γ, ℕ }} by mauto 2.
 
   assert {{ Γ' ⊢ A[q σ][Id,,zero] ≈ A[(q σ)∘(Id,,zero)] }} by mauto 3.
   assert {{ Γ' ⊢s (q σ)∘(Id,,zero) ≈ σ,,zero : Γ, ℕ }} by (eapply wf_sub_eq_q_sigma_id_extend; mauto 3).
@@ -409,7 +397,7 @@ Proof.
   assert {{ Γ' ⊢s σ,,zero ≈ σ,,zero[σ] : Γ, ℕ }} by mauto 4.
   assert {{ Γ' ⊢ A[σ,,zero] ≈ A[σ,,zero[σ]] }} by mauto 4.
   assert {{ Γ ⊢ zero : ℕ }} by mauto 3.
-  assert {{ Γ' ⊢s σ,,zero[σ] ≈ (Id,,zero)∘σ : Γ, ℕ }} by mauto 5.
+  assert {{ Γ' ⊢s σ,,zero[σ] ≈ (Id,,zero)∘σ : Γ, ℕ }} by mauto 4.
   assert {{ Γ' ⊢ A[σ,,zero[σ]] ≈ A[(Id,,zero)∘σ] }} by mauto 4.
   assert {{ Γ' ⊢ A[(Id,,zero)∘σ] ≈ A[Id,,zero][σ] }} by mauto 4.
   assert {{ Γ' ⊢ A[σ,,zero[σ]] ≈ A[Id,,zero][σ] }} by mauto 4.
@@ -420,11 +408,11 @@ Proof.
   assert {{ Γ', ℕ, A[q σ] ⊢ A[q σ][Wk∘Wk,,succ #1] ≈ A[Wk∘Wk,, succ #1][q (q σ)]  }} by mauto 3.
   assert {{ Γ', ℕ, A[q σ] ⊢ MS[q (q σ)] : A[Wk∘Wk,,succ #1][q (q σ)] }} by mauto 4.
   assert {{ Γ', ℕ, A[q σ] ⊢ MS[q (q σ)] : A[q σ][Wk∘Wk,,succ #1] }} by mauto 3.
+  assert {{ Γ' ⊢ A[q σ][Id,,M] ≈ A[σ,,M] }} by mauto 2.
   pose (R := {{{ rec M return A[q σ] | zero -> MZ[σ] | succ -> MS[q (q σ)] end }}}).
+
   enough {{ Γ' ⊢ R : A[σ,,M] ® rec m under ρ return A | zero -> mz | succ -> MS end ∈ glu_elem_bot pred_P sa am }} by (eapply realize_glu_typ_elem_bot; mauto 3).
   econstructor; mauto 3.
-  - assert {{ Γ' ⊢ A[q σ][Id,,M] ≈ A[σ,,M] }} by mauto 2.
-    mauto 3.
   - assert {{ Γ' ⊢ MZ[σ] : A[Id,,zero][σ] ® mz ∈ glu_elem_top pred_P sa az }} as [] by (eapply realize_glu_typ_elem_top; eassumption).
     handle_functional_glu_typ_elem P.
     assert {{ ⟪ pred_P ⟫ ⊨ Γ }} as [env_relΓ] by mauto 3 using completeness_fundamental_ctx.
@@ -470,7 +458,6 @@ Proof.
         rename a into as'; (** We cannot use [as] as a name *)
         rename a' into asucc
     end.
-
     
     assert {{ Dom (ρ ↦ ⇑! ℕ k) ↦ ⇑! as' (S k) ≈ (ρ ↦ ⇑! ℕ k) ↦ ⇑! as' (S k) ∈ env_relΓℕA }} as HΓℕA.
     {
@@ -495,8 +482,7 @@ Proof.
     assert {{ Dom ⇓ asucc ms ≈ ⇓ asucc ms ∈ per_top }} as [? []]%(fun {a} (f : per_top a a) => f (S (S k))) by mauto 3.
     match_by_head1 (per_top d{{{ ⇓ az mz }}} d{{{ ⇓ az mz }}}) ltac:(fun H => destruct (H k) as [? []]).
     match_by_head1 (per_bot m m) ltac:(fun H => destruct (H k) as [? []]).
-    eexists.
-    mauto.
+    eexists; mauto 2.
   - intros Γ'' τ w **.
     assert {{ ⊢ Γ'' }} by mauto 3.
     assert {{ ⊢ Γ'', ℕ }} by mauto 3.
@@ -548,7 +534,8 @@ Proof.
     assert {{ Γ'', ℕ ⊢w Id : Γ'', ℕ }} by mauto 3.
     assert {{ Γ'', ℕ ⊢ A[q (σ∘τ)][Id] ≈ A' }} as HA' by mauto 4.
     gen_presup HA'.
-    eapply (@wf_exp_eq_natrec_cong' _ _ _ _ _ _ _ _ _ _ _ r); fold (@ne_to_exp P) (@nf_to_exp P); only 1, 2: mauto 4.
+    
+    eapply (@wf_exp_eq_natrec_cong' _ _ _ _ _ _ _ _ _ _ _ r); fold (@ne_to_exp P) (@nf_to_exp P); only 1, 2: mauto 3.
     + assert {{ Γ'', ℕ ⊢s q σ∘q τ : Γ, ℕ }} by mauto 3.
       assert {{ Γ'', ℕ ⊢ A[q σ∘q τ] }} by mauto 3.
       assert {{ Γ'', ℕ ⊢ A[q σ][q τ] ≈ A' }}.
@@ -607,14 +594,13 @@ Proof.
       assert {{ Γ'', ℕ, A[q (σ∘τ)] ⊢ A[Wk∘Wk,,succ #1][q (q σ)∘q (q τ)] ≈ A[Wk∘Wk,,succ #1][q (q (σ∘τ))] }} by mauto 3.
       assert {{ Γ'', ℕ, A[q (σ∘τ)] ⊢ MS[q (q σ)][q (q τ)] ≈ MS[q (q σ)∘q (q τ)] : A[Wk∘Wk,,succ #1][q (q σ)∘q (q τ)] }} by mauto 2.
       assert {{ Γ'', ℕ, A[q (σ∘τ)] ⊢ MS[q (q σ)][q (q τ)] ≈ MS[q (q σ)∘q (q τ)] : A[Wk∘Wk,,succ #1][q (q (σ∘τ))] }} as -> by mauto 2.
-      assert {{ Γ'', ℕ, A[q (σ∘τ)] ⊢ MS[q (q σ)∘q (q τ)] ≈ MS[q (q (σ∘τ))] : A[Wk∘Wk,,succ #1][q (q σ)∘q (q τ)] }} by mauto 4.
+      assert {{ Γ'', ℕ, A[q (σ∘τ)] ⊢ MS[q (q σ)∘q (q τ)] ≈ MS[q (q (σ∘τ))] : A[Wk∘Wk,,succ #1][q (q σ)∘q (q τ)] }} by mauto 3.
       assert {{ Γ'', ℕ, A[q (σ∘τ)] ⊢ MS[q (q (σ∘τ))] ≈ MS[q (q σ)∘q (q τ)] : A[Wk∘Wk,,succ #1][q (q (σ∘τ))] }} as <- by mauto 3.
       assert {{ Γ'', ℕ, A[q (σ∘τ)] ⊢ MS[q (q (σ∘τ))][Id] ≈ MS[q (q (σ∘τ))] : A[Wk∘Wk,,succ #1][q (q (σ∘τ))] }} as <- by mauto 3.
       assert {{ Γ'', ℕ, A[q (σ∘τ)] ⊢ A[Wk∘Wk,,succ #1][q (q (σ∘τ))][Id] ≈ A[Wk∘Wk,,succ #1][q (q (σ∘τ))] }} as <- by mauto 3.
       mauto 3.
     + intuition.
 Qed.
-
 
 Lemma glu_rel_exp_natrec_helper {P} (pred_P : PredicativeSig P) : forall {sn sa anns Γ SbΓ A MZ MS} {r : Ru_nat P sn},
     {{ EG Γ ∈ glu_ctx_env pred_P anns ↘ SbΓ }} ->
@@ -634,17 +620,12 @@ Proof.
   intros * ? HA ? ?.
   assert {{ ⟪ pred_P ⟫ ⊩ Γ @ anns }} by mauto 3.
   assert {{ ⟪ pred_P ⟫ Γ @ anns ⊩ ℕ : Sort@sn @ ^so_None }} as Hℕ by mauto 3.
-  assert {{ ⟪ pred_P ⟫ Γ @ anns ⊩ A[Id,,zero] @ sa }}.
-  {
-    assert {{ Γ ⊢ ℕ : Sort@sn }} by mauto 2.
-    assert {{ Γ ⊢ ℕ ≈ ℕ[Id] : Sort@sn }} by mauto 4.
-    mauto.
-  }
+  assert {{ ⟪ pred_P ⟫ Γ @ anns ⊩ A[Id,,zero] @ sa }} by mauto 3.
+  
   pose (SbΓℕ := cons_glu_sub_pred pred_P (so_Some sn) Γ {{{ ℕ }}} SbΓ).
   assert {{ EG Γ, ℕ ∈ glu_ctx_env pred_P ((so_Some sn)::anns) ↘ SbΓℕ }} by (invert_glu_rel_exp Hℕ; econstructor; mauto 4; try reflexivity).
   pose proof HA.
   invert_glu_rel_typ HA.
-  assert (forall Γ' σ ρ, SbΓℕ Γ' σ ρ -> glu_rel_typ_with_sub pred_P sa Γ' A σ ρ) by mauto 3.
   assert {{ ⟪ pred_P ⟫ ⊩ Γ, ℕ, A @ sa::(so_Some sn)::anns }} by mauto 3.
   assert {{ ⟪ pred_P ⟫ Γ, ℕ @ anns, ^(so_Some sn) ⊩s Wk : Γ @ anns }} by mauto 4.
   assert {{ ⟪ pred_P ⟫ Γ, ℕ, A @ anns, ^(so_Some sn), sa ⊩s Wk : Γ, ℕ @ anns, ^(so_Some sn) }} by mauto 3.
