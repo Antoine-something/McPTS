@@ -1,7 +1,6 @@
-From Coq Require Import Morphisms_Relations RelationClasses.
+From Stdlib Require Import Morphisms_Relations RelationClasses.
 
-From McPTS Require Import PtsSignature LibTactics.
-From McPTS.Core Require Import Base.
+From McPTS Require Import PtsSignature LibTactics Base.
 From McPTS.Core.Completeness Require Import ContextCases LogicalRelation SortCases.
 Import Domain_Notations.
 
@@ -49,60 +48,52 @@ Qed.
 #[export]
 Hint Resolve rel_sub_compose_cong : mcpts.
 
-Lemma rel_sub_extend_cong {P : PtsSig} {pred_P : PredicativeSig P} : forall {Γ M M' σ σ' Δ A},
-    {{ ⟪ pred_P ⟫ Γ ⊨s σ ≈ σ' : Δ }} ->
-    {{ ⟪ pred_P ⟫ Δ ⊨ A }} ->
-    {{ ⟪ pred_P ⟫ Γ ⊨u M ≈ M' : A[σ] }} ->
-    {{ ⟪ pred_P ⟫ Γ ⊨s σ ,, M ≈ σ' ,, M' : Δ, A }}.
+Lemma rel_sub_extend_cong {P : PtsSig} {pred_P : PredicativeSig P} : forall {Γ Γ' M M' σ σ' A},
+    {{ ⟪ pred_P ⟫ Γ ⊨s σ ≈ σ' : Γ' }} ->
+    {{ ⟪ pred_P ⟫ Γ' ⊨ A }} ->
+    {{ ⟪ pred_P ⟫ Γ ⊨ M ≈ M' : A[σ] }} ->
+    {{ ⟪ pred_P ⟫ Γ ⊨s σ ,, M ≈ σ' ,, M' : Γ', A }}.
 Proof with mautosolve.
-  intros * [env_relΓ [? [env_relΔ]]] HA [].
+  intros * [env_relΓ [? [env_relΓ']]] HA [].
   destruct_conjs.
   pose env_relΓ.
-  pose env_relΔ.
-  assert {{ ⟪ pred_P ⟫ ⊨ Δ, A }} as [] by (eapply rel_ctx_extend; eauto; eexists; mauto).
+  pose env_relΓ'.
+  assert {{ ⟪ pred_P ⟫ ⊨ Γ', A }} as [] by (eapply rel_ctx_extend; eauto; eexists; mauto).
   handle_per_ctx_env_irrel.
   eexists_rel_sub.
   invert_per_ctx_envs.
   handle_per_ctx_env_irrel.
   intros.
   (on_all_hyp: destruct_rel_by_assumption env_relΓ).
-  (on_all_hyp: destruct_rel_by_assumption env_relΔ).
-  destruct_by_head (@rel_typ_unsorted P).
+  (on_all_hyp: destruct_rel_by_assumption env_relΓ').
+  destruct_by_head (@rel_typ P).
   invert_rel_typ_body.
   destruct_by_head (@rel_exp P).
   econstructor; mauto.
-  econstructor; mauto.
-  assert (rel_typ_unsorted pred_P A ρ'0 A ρ'σ' (head_rel ρ'0 ρ'σ' H10)) by mauto.
-  destruct_by_head (@rel_typ_unsorted P).
-  simplify_evals.
-  assert (per_typ_elem pred_P elem_rel m m0) by mauto.
-  handle_per_typ_elem_irrel.
-  simpl.
-  eassumption.
 Qed.
 
 #[export]
 Hint Resolve rel_sub_extend_cong : mcpts.
 
-Lemma rel_sub_extend_cong_sorted {P : PtsSig} {pred_P : PredicativeSig P} : forall {Γ M M' σ σ' Δ A},
-    {{ ⟪ pred_P ⟫ Γ ⊨s σ ≈ σ' : Δ }} ->
-    {{ ⟪ pred_P ⟫ Δ ⊨ A }} ->
-    {{ ⟪ pred_P ⟫ Γ ⊨u M ≈ M' : A[σ] }} ->
-    {{ ⟪ pred_P ⟫ Γ ⊨s σ ,, M ≈ σ' ,, M' : Δ, A }}.
+Lemma rel_sub_extend_cong_sorted {P : PtsSig} {pred_P : PredicativeSig P} : forall {Γ Γ' M M' σ σ' A},
+    {{ ⟪ pred_P ⟫ Γ ⊨s σ ≈ σ' : Γ' }} ->
+    {{ ⟪ pred_P ⟫ Γ' ⊨ A }} ->
+    {{ ⟪ pred_P ⟫ Γ ⊨ M ≈ M' : A[σ] }} ->
+    {{ ⟪ pred_P ⟫ Γ ⊨s σ ,, M ≈ σ' ,, M' : Γ', A }}.
 Proof with mautosolve.
-  intros * [env_relΓ [? [env_relΔ]]] [] [].
+  intros * [env_relΓ [? [env_relΓ']]] [] [].
   destruct_conjs.
   pose env_relΓ.
-  pose env_relΔ.
-  assert {{ ⟪ pred_P ⟫ ⊨ Δ, A }} as [] by (eapply rel_ctx_extend; eauto; eexists; mauto).
+  pose env_relΓ'.
+  assert {{ ⟪ pred_P ⟫ ⊨ Γ', A }} as [] by (eapply rel_ctx_extend; eauto; eexists; mauto).
   handle_per_ctx_env_irrel.
   eexists_rel_sub.
-  invert_per_ctx_envs_unsorted.
+  invert_per_ctx_envs.
   handle_per_ctx_env_irrel.
   intros.
   (on_all_hyp: destruct_rel_by_assumption env_relΓ).
-  (on_all_hyp: destruct_rel_by_assumption env_relΔ).
-  destruct_by_head (@rel_typ_unsorted P).
+  (on_all_hyp: destruct_rel_by_assumption env_relΓ').
+  destruct_by_head (@rel_typ P).
 
   simplify_evals.
   match_by_head (@per_typ_elem P) ltac:(fun H => directed inversion_clear H); subst.
@@ -119,10 +110,9 @@ Qed.
 #[export]
 Hint Resolve rel_sub_extend_cong_sorted : mcpts.
 
-
-Lemma rel_sub_id_compose_right {P : PtsSig} {pred_P : PredicativeSig P} : forall {Γ σ Δ},
-    {{ ⟪ pred_P ⟫ Γ ⊨s σ : Δ }} ->
-    {{ ⟪ pred_P ⟫ Γ ⊨s Id ∘ σ ≈ σ : Δ }}.
+Lemma rel_sub_id_compose_right {P : PtsSig} {pred_P : PredicativeSig P} : forall {Γ Γ' σ},
+    {{ ⟪ pred_P ⟫ Γ ⊨s σ : Γ' }} ->
+    {{ ⟪ pred_P ⟫ Γ ⊨s Id ∘ σ ≈ σ : Γ' }}.
 Proof with mautosolve.
   intros * [env_relΓ].
   destruct_conjs.
@@ -134,9 +124,9 @@ Qed.
 #[export]
 Hint Resolve rel_sub_id_compose_right : mcpts.
 
-Lemma rel_sub_id_compose_left {P : PtsSig} {pred_P : PredicativeSig P} : forall {Γ σ Δ},
-    {{ ⟪ pred_P ⟫ Γ ⊨s σ : Δ }} ->
-    {{ ⟪ pred_P ⟫ Γ ⊨s σ ∘ Id ≈ σ : Δ }}.
+Lemma rel_sub_id_compose_left {P : PtsSig} {pred_P : PredicativeSig P} : forall {Γ Γ' σ},
+    {{ ⟪ pred_P ⟫ Γ ⊨s σ : Γ' }} ->
+    {{ ⟪ pred_P ⟫ Γ ⊨s σ ∘ Id ≈ σ : Γ' }}.
 Proof with mautosolve.
   intros * [env_relΓ].
   destruct_conjs.
@@ -173,7 +163,7 @@ Hint Resolve rel_sub_compose_assoc : mcpts.
 Lemma rel_sub_extend_compose {P : PtsSig} {pred_P : PredicativeSig P} : forall {Γ τ Γ' M σ Γ'' A},
     {{ ⟪ pred_P ⟫ Γ' ⊨s σ : Γ'' }} ->
     {{ ⟪ pred_P ⟫ Γ'' ⊨ A }} ->
-    {{ ⟪ pred_P ⟫ Γ' ⊨u M : A[σ] }} ->
+    {{ ⟪ pred_P ⟫ Γ' ⊨ M : A[σ] }} ->
     {{ ⟪ pred_P ⟫ Γ ⊨s τ : Γ' }} ->
     {{ ⟪ pred_P ⟫ Γ ⊨s (σ ,, M) ∘ τ ≈ (σ ∘ τ) ,, M[τ] : Γ'', A }}.
 Proof with mautosolve.
@@ -185,14 +175,14 @@ Proof with mautosolve.
   assert {{ ⟪ pred_P ⟫ ⊨ Γ'', A }} as [] by (eapply rel_ctx_extend; mauto; econstructor; mauto).
   destruct_conjs.
   eexists_rel_sub.
-  invert_per_ctx_envs_unsorted.
+  invert_per_ctx_envs.
   handle_per_ctx_env_irrel.
   intros.
   (on_all_hyp: destruct_rel_by_assumption env_relΓ).
   (on_all_hyp: destruct_rel_by_assumption env_relΓ').
   (on_all_hyp: destruct_rel_by_assumption env_relΓ'').
-  assert (rel_typ_unsorted pred_P {{{ A[σ] }}} ρσ {{{ A[σ] }}} ρ'σ' elem_rel) by mauto.
-  destruct_by_head (@rel_typ_unsorted P).
+  assert (rel_typ pred_P {{{ A[σ] }}} ρσ {{{ A[σ] }}} ρ'σ' elem_rel) by mauto.
+  destruct_by_head (@rel_typ P).
 
   simplify_evals.
   match_by_head (@per_typ_elem P) ltac:(fun H => directed inversion_clear H); subst.
@@ -211,7 +201,7 @@ Hint Resolve rel_sub_extend_compose : mcpts.
 
 Lemma rel_sub_p_extend {P : PtsSig} {pred_P : PredicativeSig P} : forall {Γ' M σ Γ A},
     {{ ⟪ pred_P ⟫ Γ' ⊨s σ : Γ }} ->
-    {{ ⟪ pred_P ⟫ Γ' ⊨u M : A[σ] }} ->
+    {{ ⟪ pred_P ⟫ Γ' ⊨ M : A[σ] }} ->
     {{ ⟪ pred_P ⟫ Γ' ⊨s Wk ∘ (σ ,, M) ≈ σ : Γ }}.
 Proof with mautosolve.
   intros * [env_relΓ'] [].
@@ -221,7 +211,7 @@ Proof with mautosolve.
   eexists_rel_sub.
   intros.
   (on_all_hyp: destruct_rel_by_assumption env_relΓ').
-  destruct_by_head (@rel_typ_unsorted P).
+  destruct_by_head (@rel_typ P).
 
   simplify_evals.
   match_by_head (@per_typ_elem P) ltac:(fun H => directed inversion_clear H); subst.
@@ -258,9 +248,9 @@ Qed.
 #[export]
 Hint Resolve rel_sub_extend : mcpts.
 
-Lemma rel_sub_sym {P : PtsSig} {pred_P : PredicativeSig P} : forall {Γ σ σ' Δ},
-    {{ ⟪ pred_P ⟫ Γ ⊨s σ ≈ σ' : Δ }} ->
-    {{ ⟪ pred_P ⟫ Γ ⊨s σ' ≈ σ : Δ }}.
+Lemma rel_sub_sym {P : PtsSig} {pred_P : PredicativeSig P} : forall {Γ Γ' σ σ'},
+    {{ ⟪ pred_P ⟫ Γ ⊨s σ ≈ σ' : Γ' }} ->
+    {{ ⟪ pred_P ⟫ Γ ⊨s σ' ≈ σ : Γ' }}.
 Proof with mautosolve.
   intros * [env_relΓ].
   destruct_conjs.
@@ -274,10 +264,10 @@ Qed.
 #[export]
 Hint Resolve rel_sub_sym : mcpts.
 
-Lemma rel_sub_trans {P : PtsSig} {pred_P : PredicativeSig P} : forall {Γ σ σ' σ'' Δ},
-    {{ ⟪ pred_P ⟫ Γ ⊨s σ ≈ σ' : Δ }} ->
-    {{ ⟪ pred_P ⟫ Γ ⊨s σ' ≈ σ'' : Δ }} ->
-    {{ ⟪ pred_P ⟫ Γ ⊨s σ ≈ σ'' : Δ }}.
+Lemma rel_sub_trans {P : PtsSig} {pred_P : PredicativeSig P} : forall {Γ Γ' σ σ' σ''},
+    {{ ⟪ pred_P ⟫ Γ ⊨s σ ≈ σ' : Γ' }} ->
+    {{ ⟪ pred_P ⟫ Γ ⊨s σ' ≈ σ'' : Γ' }} ->
+    {{ ⟪ pred_P ⟫ Γ ⊨s σ ≈ σ'' : Γ' }}.
 Proof with mautosolve.
   intros * [env_relΓ] [].
   destruct_conjs.
@@ -300,25 +290,9 @@ Proof.
   split; mauto.
 Qed.
 
-Lemma rel_sub_conv {P : PtsSig} {pred_P : PredicativeSig P} : forall {Γ σ σ' Δ Δ'},
-    {{ ⟪ pred_P ⟫ Γ ⊨s σ ≈ σ' : Δ }} ->
-    {{ ⟪ pred_P ⟫ ⊨ Δ ≈ Δ' }} ->
-    {{ ⟪ pred_P ⟫ Γ ⊨s σ ≈ σ' : Δ' }}.
-Proof with mautosolve.
-  intros * [? [? [env_relΔ]]] [].
-  destruct_conjs.
-  pose env_relΔ.
-  handle_per_ctx_env_irrel.
-  assert {{ EF Δ' ≈ Δ' ∈ per_ctx_env pred_P ↘ env_relΔ }} by (etransitivity; [symmetry |]; eassumption).
-  eexists_rel_sub...
-Qed.
-
-#[export]
-Hint Resolve rel_sub_conv : mcpts.
-
-Lemma presup_rel_sub {P : PtsSig} {pred_P : PredicativeSig P} : forall {Γ σ σ' Δ},
-    {{ ⟪ pred_P ⟫ Γ ⊨s σ ≈ σ' : Δ }} ->
-    {{ ⟪ pred_P ⟫ ⊨ Γ }} /\ {{ ⟪ pred_P ⟫ Γ ⊨s σ : Δ }} /\ {{ ⟪ pred_P ⟫ Γ ⊨s σ' : Δ }} /\ {{ ⟪ pred_P ⟫ ⊨ Δ }}.
+Lemma presup_rel_sub {P : PtsSig} {pred_P : PredicativeSig P} : forall {Γ Γ' σ σ'},
+    {{ ⟪ pred_P ⟫ Γ ⊨s σ ≈ σ' : Γ' }} ->
+    {{ ⟪ pred_P ⟫ ⊨ Γ }} /\ {{ ⟪ pred_P ⟫ Γ ⊨s σ : Γ' }} /\ {{ ⟪ pred_P ⟫ Γ ⊨s σ' : Γ' }} /\ {{ ⟪ pred_P ⟫ ⊨ Γ' }}.
 Proof with mautosolve.
   intros * [].
   destruct_conjs.
@@ -328,10 +302,10 @@ Proof with mautosolve.
     econstructor...
 Qed.
 
-Lemma rel_sub_eq_subtyp {P : PtsSig} {pred_P : PredicativeSig P} : forall Γ σ σ' Δ Δ',
-    {{ ⟪ pred_P ⟫ Γ ⊨s σ ≈ σ' : Δ }} ->
-    {{ ⟪ pred_P ⟫ SubE Δ <: Δ' }} ->
-    {{ ⟪ pred_P ⟫ Γ ⊨s σ ≈ σ' : Δ' }}.
+Lemma rel_sub_conv {P : PtsSig} {pred_P : PredicativeSig P} : forall Γ σ σ' Γ' Γ'',
+    {{ ⟪ pred_P ⟫ Γ ⊨s σ ≈ σ' : Γ' }} ->
+    {{ SubC Γ' <: Γ'' ∈ per_ctx_subtyp pred_P }} ->
+    {{ ⟪ pred_P ⟫ Γ ⊨s σ ≈ σ' : Γ'' }}.
 Proof.
   intros * [env_relΓ] HSub.
   pose proof (per_ctx_subtyp_to_env _ _ HSub).
@@ -345,4 +319,4 @@ Proof.
 Qed.
 
 #[export]
-Hint Resolve rel_sub_eq_subtyp : mcpts.
+Hint Resolve rel_sub_conv : mcpts.

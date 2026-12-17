@@ -1,15 +1,17 @@
-From Coq Require Import Lia Orders PeanoNat Relation_Definitions RelationClasses.
+From Stdlib Require Import Lia Orders PeanoNat Relation_Definitions RelationClasses.
 From Equations Require Import Equations.
 
-From McPTS Require Import PtsSignature LibTactics.
-From McPTS.Core Require Import Base.
+From McPTS Require Import PtsSignature LibTactics Base.
+From McPTS.Core.Syntactic Require Import System.
 From McPTS.Core.Semantic Require Export Domain Evaluation Readback.
 Import Domain_Notations.
 
-Notation "'Dom' a ≈ b ∈ R" := ((R a b : Prop) : Prop) (in custom judg at level 90, a custom domain, b custom domain, R constr).
-Notation "'DF' a ≈ b ∈ R ↘ R'" := ((R R' a b : Prop) : Prop) (in custom judg at level 90, a custom domain, b custom domain, R constr, R' constr).
-Notation "'Exp' a ≈ b ∈ R" := (R a b : (Prop : Type)) (in custom judg at level 90, a custom exp, b custom exp, R constr).
-Notation "'EF' a ≈ b ∈ R ↘ R'" := (R R' a b : (Prop : Type)) (in custom judg at level 90, a custom exp, b custom exp, R constr, R' constr).
+Notation "'Dom' a ≈ b ∈ R" := ((R a b : Prop) : Prop) (in custom judg at level 80, a custom domain, b custom domain, R constr).
+Notation "'DF' a ≈ b ∈ R ↘ R'" := ((R R' a b : Prop) : Prop) (in custom judg at level 80, a custom domain, b custom domain, R constr, R' constr).
+Notation "'EF' Γ ≈ Γ' ∈ R ↘ R'" := (R R' Γ Γ': (Prop : Type)) (in custom judg at level 80, Γ custom exp, Γ' custom exp, R constr, R' constr).
+
+Notation "'SubT' a <: b ∈ R" := ((R a b : Prop) : Prop) (in custom judg at level 80, a custom domain, b custom domain, R constr).
+Notation "'SubC' Γ <: Γ' ∈ R" := ((R Γ Γ' : Prop) : Prop) (in custom judg at level 80, Γ custom exp, Γ' custom exp, R constr).
 
 
 (** Precedences of the next notations follow the ones in the standard library.
@@ -22,14 +24,24 @@ Generalizable All Variables.
 
 (** *** Helper Bundles *)
 (** Related modulo evaluation *)
-Variant rel_mod_eval `(R : relation (domain P) -> domain P -> domain P -> Prop) A ρ A' ρ' R' : Prop := mk_rel_mod_eval : forall a a', {{ ⟦ A ⟧ ρ ↘ a }} -> {{ ⟦ A' ⟧ ρ' ↘ a' }} -> {{ DF a ≈ a' ∈ R ↘ R' }} -> rel_mod_eval R A ρ A' ρ' R'.
+Variant rel_mod_eval `(R : relation (domain P) -> domain P -> domain P -> Prop) A ρ A' ρ' R' : Prop :=
+  mk_rel_mod_eval : forall a a',
+      {{ ⟦ A ⟧ ρ ↘ a }} ->
+      {{ ⟦ A' ⟧ ρ' ↘ a' }} ->
+      {{ DF a ≈ a' ∈ R ↘ R' }} ->
+      rel_mod_eval R A ρ A' ρ' R'.
 #[global]
 Arguments mk_rel_mod_eval {_ _ _ _ _ _ _}.
 #[export]
 Hint Constructors rel_mod_eval : mcpts.
 
 (** Related modulo application *)
-Variant rel_mod_app {P : PtsSig} f a f' a' (R : relation (domain P)) : Prop := mk_rel_mod_app : forall fa f'a', {{ $| f & a |↘ fa }} -> {{ $| f' & a' |↘ f'a' }} -> {{ Dom fa ≈ f'a' ∈ R }} -> rel_mod_app f a f' a' R.
+Variant rel_mod_app {P : PtsSig} f a f' a' (R : relation (domain P)) : Prop :=
+  mk_rel_mod_app : forall fa f'a',
+      {{ $| f & a |↘ fa }} ->
+      {{ $| f' & a' |↘ f'a' }} ->
+      {{ Dom fa ≈ f'a' ∈ R }} ->
+      rel_mod_app f a f' a' R.
 #[global]
 Arguments mk_rel_mod_app {_ _ _ _ _ _}.
 #[export]
@@ -37,7 +49,7 @@ Hint Constructors rel_mod_app : mcpts.
 
 (** *** (Some Elements of) PER Lattice *)
 
-Definition per_bot {P : PtsSig} : relation (domain_ne P) := fun m m' => (forall s, exists L, {{ Rne m in s ↘ L }} /\ {{ Rne m' in s ↘ L }}).
+Definition per_bot {P : PtsSig} : relation (domain_ne P) := fun m m' => (forall i, exists L, {{ Rne m in i ↘ L }} /\ {{ Rne m' in i ↘ L }}).
 #[global]
 Arguments per_bot /.
 #[export]
@@ -45,7 +57,7 @@ Hint Transparent per_bot : mcpts.
 #[export]
 Hint Unfold per_bot : mcpts.
 
-Definition per_top {P : PtsSig} : relation (domain_nf P) := fun m m' => (forall s, exists L, {{ Rnf m in s ↘ L }} /\ {{ Rnf m' in s ↘ L }}).
+Definition per_top {P : PtsSig} : relation (domain_nf P) := fun m m' => (forall i, exists L, {{ Rnf m in i ↘ L }} /\ {{ Rnf m' in i ↘ L }}).
 #[global]
 Arguments per_top /.
 #[export]
@@ -53,7 +65,7 @@ Hint Transparent per_top : mcpts.
 #[export]
 Hint Unfold per_top : mcpts.
 
-Definition per_top_typ {P : PtsSig} : relation (domain P) := fun a a' => (forall s, exists C, {{ Rtyp a in s ↘ C }} /\ {{ Rtyp a' in s ↘ C }}).
+Definition per_top_typ {P : PtsSig} : relation (domain P) := fun a a' => (forall i, exists C, {{ Rtyp a in i ↘ C }} /\ {{ Rtyp a' in i ↘ C }}).
 #[global]
 Arguments per_top_typ /.
 #[export]
@@ -75,7 +87,7 @@ Hint Constructors per_nat : mcpts.
 
 Variant per_ne {P : PtsSig} : relation (domain P) :=
 | per_ne_neut :
-  `{ {{ Dom m ≈ m' ∈ @per_bot P }} ->
+  `{ {{ Dom m ≈ m' ∈ per_bot }} ->
      {{ Dom ⇑ a m ≈ ⇑ a' m' ∈ per_ne }} }
 .
 #[export]
@@ -86,7 +98,7 @@ Hint Constructors per_ne : mcpts.
 Section Per_sort_elem_core_def.
   Context
     `(pred_P : PredicativeSig P)
-      (s_elem : P).
+      (s_elem : P).  
 
   Let dom := domain P.
 
@@ -161,7 +173,7 @@ Section Per_sort_elem_core_def.
       (case_ne :
         forall {a a' b b'}
           {elem_rel : relation dom},
-          (per_bot b b') ->
+          {{ Dom b ≈ b' ∈ per_bot }} ->
           (elem_rel <~> per_ne) ->
           motive elem_rel (d_neut a b) (d_neut a' b'))
   .
@@ -300,71 +312,18 @@ Section Per_sort_elem_ind_def.
         (fun _ _ sub _ => case_N _ _ _ sub)
         (fun _ _ _ _ _ _ _ => case_ne _ _ _)
         R a b.
-  Next Obligation.
-    eapply ord_ax_typ_sub; mauto 2.
-  Qed.
+  (* Next Obligation. *)
+  (*   eapply ord_ax_typ_sub; mauto 2. *)
+  (* Qed. *)
   Next Obligation.
     unfold pointwise_lifting.
-    rewrite -> r0.
-    reflexivity.
+    apply r0.
   Qed.
 
   #[derive(equations=no, eliminator=no), tactic="def_simp"]
   Equations per_sort_elem_ind s a b R (H : per_sort_elem pred_P s a b R) : motive s a b R :=
   | s, a, b, R, _ := per_sort_elem_ind' s a b R _.
 End Per_sort_elem_ind_def.
-
-(** Subtyping PER *)
-Reserved Notation "⟪ pred_P ⟫ 'Subs' a <: b 'at' s" (in custom judg at level 80, pred_P constr, a custom domain, b custom domain, s constr).
-Reserved Notation "⟪ pred_P ⟫ 'Sub' a <: b" (in custom judg at level 80, pred_P constr, a custom domain, b custom domain).
-
-(** Sorted version of subtyping, helps recover per_sort relations in some lemmas *)
-Inductive per_subtyp_sorted `(pred_P : PredicativeSig P) : P -> domain P -> domain P -> Prop :=
-| per_subtyp_sorted_sort :
-  `( st_subtyp s1 s2 ->
-     {{ Dom Sort@s1 ≈ Sort@s1 ∈ per_sort pred_P s }} ->
-     {{ Dom Sort@s2 ≈ Sort@s2 ∈ per_sort pred_P s }} ->
-     {{ ⟪ pred_P ⟫ Subs Sort@s1 <: Sort@s2 at s }} )
-| per_subtyp_sorted_nat :
-  `( {{ Dom ℕ ≈ ℕ ∈ per_sort pred_P s }} ->
-     {{ ⟪ pred_P ⟫ Subs ℕ <: ℕ at s }} )
-| per_subtyp_sorted_pi :
-  `( forall {r : Ru_pi P s1 s2 s3}
-       {sub : st_subtyp s3 s}
-       (in_rel : relation (domain P)) elem_rel elem_rel',
-        {{ DF a ≈ a' ∈ per_sort_elem pred_P s1 ↘ in_rel }} ->
-        (forall c c' b b',
-            {{ Dom c ≈ c' ∈ in_rel }} ->
-            {{ ⟦ B ⟧ (ρ ↦ c) ↘ b }} ->
-            {{ ⟦ B' ⟧ (ρ' ↦ c') ↘ b' }} ->
-            {{ ⟪ pred_P ⟫ Subs b <: b' at s2 }}) ->
-        {{ DF Π r a ρ B ≈ Π r a ρ B ∈ per_sort_elem pred_P s ↘ elem_rel }} ->
-        {{ DF Π r a' ρ' B' ≈ Π r a' ρ' B' ∈ per_sort_elem pred_P s ↘ elem_rel' }} ->
-        {{ ⟪ pred_P ⟫ Subs Π r a ρ B <: Π r a' ρ' B' at s }})
-| per_subtyp_sorted_neut :
-  `( {{ Dom e ≈ e' ∈ per_bot }} ->
-     {{ ⟪ pred_P ⟫ Subs ⇑ a e <: ⇑ a' e' at s }} )
-where "⟪ pred_P ⟫ 'Subs' a <: b 'at' s" := (per_subtyp_sorted pred_P s a b) (in custom judg) : type_scope.
-
-Inductive per_subtyp `(pred_P : PredicativeSig P) : domain P -> domain P -> Prop :=
-| per_subtyp_sort :
-  `( st_subtyp s1 s2 ->
-     {{ ⟪ pred_P ⟫ Sub Sort@s1 <: Sort@s2 }} )
-| per_subtyp_from_sorted :
-  `( {{ ⟪ pred_P ⟫ Subs a <: b at s }} ->
-     {{ ⟪ pred_P ⟫ Sub a <: b }} )
-where "⟪ pred_P ⟫ 'Sub' a <: b" := (per_subtyp pred_P a b) (in custom judg) : type_scope.
-
-#[export]
-Hint Constructors per_subtyp_sorted per_subtyp : mcpts.
-
-
-Definition rel_typ `(pred_P : PredicativeSig P) s A ρ A' ρ' R' := rel_mod_eval (per_sort_elem pred_P s) A ρ A' ρ' R'.
-Arguments rel_typ _ _ _ _ _ _ _ _ /.
-#[export]
-Hint Transparent rel_typ : mcpts.
-#[export]
-Hint Unfold rel_typ : mcpts.
 
 
 (** * Unsorted type PER *)
@@ -381,12 +340,10 @@ Section Per_typ_def.
   | per_typ_type :
     `{ {{ DF a ≈ b ∈ per_sort_elem pred_P s ↘ R }} ->
        {{ DF a ≈ b ∈ per_typ_elem ↘ R }} }.
-
 End Per_typ_def.
 
 #[export]
 Hint Constructors per_typ_elem : mcpts.
-
 
 Definition per_typ `(pred_P : PredicativeSig P) : relation (domain P) :=
   fun a a' => exists R', {{ DF a ≈ a' ∈ per_typ_elem pred_P ↘ R' }}.
@@ -398,17 +355,51 @@ Hint Transparent per_typ : mcpts.
 Hint Unfold per_typ : mcpts.
 
 
-
-
-Definition rel_typ_unsorted `(pred_P : PredicativeSig P) A ρ A' ρ' R' := rel_mod_eval (per_typ_elem pred_P) A ρ A' ρ' R'.
-Arguments rel_typ_unsorted _ _ _ _ _ _ _ /.
+Definition rel_typ `(pred_P : PredicativeSig P) A ρ A' ρ' R' := rel_mod_eval (per_typ_elem pred_P) A ρ A' ρ' R'.
+Arguments rel_typ _ _ _ _ _ _ _ /.
 #[export]
-Hint Transparent rel_typ_unsorted : mcpts.
+Hint Transparent rel_typ : mcpts.
 #[export]
-Hint Unfold rel_typ_unsorted : mcpts.
+Hint Unfold rel_typ : mcpts.
 
 
-(** * Context/Environment PER *)
+(** Subtyping PER *)
+(** Sorted version of subtyping, helps recover per_sort relations in some lemmas *)
+Section Per_Subtyp_Def.
+  Context `(pred_P : PredicativeSig P).
+
+  Let dom := domain P.
+  
+  Inductive per_subtyp : dom -> dom -> Prop :=
+  | per_subtyp_sort :
+    `( st_subtyp s1 s2 ->
+       {{ SubT Sort@s1 <: Sort@s2 ∈ per_subtyp }} )
+  | per_subtyp_nat :
+    `( Ru_nat P s ->
+       {{ SubT ℕ <: ℕ ∈ per_subtyp }} )
+  | per_subtyp_pi :
+    `( forall {r : Ru_pi P s1 s2 s3}
+         {sub : st_subtyp s3 s}
+         (in_rel : relation dom) elem_rel elem_rel',
+          {{ DF a ≈ a' ∈ per_sort_elem pred_P s1 ↘ in_rel }} ->
+          (forall c c' b b',
+              {{ Dom c ≈ c' ∈ in_rel }} ->
+              {{ ⟦ B ⟧ ρ ↦ c ↘ b }} ->
+              {{ ⟦ B' ⟧ ρ' ↦ c' ↘ b' }} ->
+              {{ SubT b <: b' ∈ per_subtyp }}) ->
+          {{ DF Π r a ρ B ≈ Π r a ρ B ∈ per_sort_elem pred_P s ↘ elem_rel }} ->
+          {{ DF Π r a' ρ' B' ≈ Π r a' ρ' B' ∈ per_sort_elem pred_P s ↘ elem_rel' }} ->
+          {{ SubT Π r a ρ B <: Π r a' ρ' B' ∈ per_subtyp }} )
+  | per_subtyp_neut :
+    `( {{ Dom e ≈ e' ∈ per_bot }} ->
+       {{ SubT ⇑ a e <: ⇑ a' e' ∈ per_subtyp }} ).
+End Per_Subtyp_Def.
+
+#[export]
+Hint Constructors per_subtyp : mcpts.
+
+
+(** * Context/Environment PERs *)
 Section Per_ctx_env_def.
   Context `(pred_P : PredicativeSig P).
 
@@ -425,15 +416,15 @@ Section Per_ctx_env_def.
   | per_ctx_env_nil :
     `{ forall env_rel,
           (env_rel <~> fun ρ ρ' => True) ->
-          {{ EF ⋅ ≈ ⋅ ∈ per_ctx_env ↘ env_rel }} }
+          {{ EF ⋅ ≈  ⋅ ∈ per_ctx_env ↘ env_rel }} }
   | per_ctx_env_cons :
     `{ forall tail_rel
-          (head_rel : forall {ρ ρ'} (equiv_ρ_ρ' : {{ Dom ρ ≈ ρ' ∈ tail_rel }}), relation dom)
-          env_rel
-          (equiv_Γ_Γ' : {{ EF Γ ≈ Γ' ∈ per_ctx_env ↘ tail_rel }}),
+         (head_rel : forall {ρ ρ'} (equiv_ρ_ρ' : {{ Dom ρ ≈ ρ' ∈ tail_rel }}), relation dom)
+         env_rel
+         (equiv_Γ_Γ' : {{ EF Γ ≈ Γ' ∈ per_ctx_env ↘ tail_rel }}),
           PER tail_rel ->
           (forall {ρ ρ'} (equiv_ρ_ρ' : {{ Dom ρ ≈ ρ' ∈ tail_rel }}),
-              rel_typ_unsorted pred_P A ρ A' ρ' (head_rel equiv_ρ_ρ')) ->
+              rel_typ pred_P A ρ A' ρ' (head_rel equiv_ρ_ρ')) ->
           (env_rel <~> cons_per_ctx_env tail_rel (@head_rel)) ->
           {{ EF Γ, A ≈ Γ', A' ∈ per_ctx_env ↘ env_rel }} }
   .
@@ -442,33 +433,30 @@ End Per_ctx_env_def.
 #[export]
 Hint Constructors cons_per_ctx_env per_ctx_env : mcpts.
 
-Definition per_ctx `(pred_P : PredicativeSig P) : relation (ctx P) := fun Γ Γ' => exists R', @per_ctx_env P pred_P R' Γ Γ'.
-Definition valid_ctx `(pred_P : PredicativeSig P) : ctx P -> Prop := fun Γ => @per_ctx P pred_P Γ Γ.
+Definition per_ctx `(pred_P : PredicativeSig P) : relation (ctx P) := fun Γ Γ' => exists R', per_ctx_env pred_P R' Γ Γ'.
+Definition valid_ctx `(pred_P : PredicativeSig P) : ctx P -> Prop := fun Γ => per_ctx pred_P Γ Γ.
 #[export]
 Hint Transparent valid_ctx : mcpts.
 #[export]
 Hint Unfold valid_ctx : mcpts.
 
 
-(** Context Subtyping PER *)
-Reserved Notation "⟪ pred_P ⟫ 'SubE' Γ <: Δ" (in custom judg at level 80, pred_P constr, Γ custom exp, Δ custom exp).
-
+(** Context Subtyping relations *)
 Inductive per_ctx_subtyp `(pred_P : PredicativeSig P) : ctx P -> ctx P -> Prop :=
 | per_ctx_subtyp_nil :
-  {{ ⟪ pred_P ⟫ SubE ⋅ <: ⋅ }}
+  {{ SubC ⋅ <: ⋅ ∈ per_ctx_subtyp pred_P }}
 | per_ctx_subtyp_cons :
   `{ forall tail_rel env_rel env_rel',
-        {{ ⟪ pred_P ⟫ SubE Γ <: Γ' }} ->
+        {{ SubC Γ <: Γ' ∈ per_ctx_subtyp pred_P }} ->
         {{ EF Γ ≈ Γ ∈ per_ctx_env pred_P ↘ tail_rel }} ->
         (forall ρ ρ' a a'
            (equiv_ρ_ρ' : {{ Dom ρ ≈ ρ' ∈ tail_rel }}),
             {{ ⟦ A ⟧ ρ ↘ a }} ->
             {{ ⟦ A' ⟧ ρ' ↘ a' }} ->
-            {{ ⟪ pred_P ⟫ Sub a <: a' }}) ->
+            {{ SubT a <: a' ∈ per_subtyp pred_P }}) ->
         {{ EF Γ, A ≈ Γ, A ∈ per_ctx_env pred_P ↘ env_rel }} ->
         {{ EF Γ', A' ≈ Γ', A' ∈ per_ctx_env pred_P ↘ env_rel' }} ->
-        {{ ⟪ pred_P ⟫ SubE Γ, A <: Γ', A' }} }
-where "⟪ pred_P ⟫ 'SubE' Γ <: Δ" := (per_ctx_subtyp pred_P Γ Δ) (in custom judg) : type_scope.
+        {{ SubC Γ, A <: Γ', A' ∈ per_ctx_subtyp pred_P }} }.
 
 #[export]
 Hint Constructors per_ctx_subtyp : mcpts.

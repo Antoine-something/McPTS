@@ -1,7 +1,7 @@
-From Coq Require Import List String PeanoNat MSets FunInd.
+From Stdlib Require Import List String PeanoNat MSets FunInd.
 
 From McPTS Require Import LibTactics PtsSignature.
-From McPTS.Core Require Import Base.
+From McPTS Require Import Base.
 From McPTS.Core.Syntactic Require Import Syntax.
 From McPTS.Frontend Require Import Elaborator.
 From McPTS.CaseStudies.MiniML Require Import Signature.

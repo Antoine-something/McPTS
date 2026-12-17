@@ -1,5 +1,5 @@
-From McPTS Require Import PtsSignature.
-From McPTS.Core Require Import Base.
+From McPTS Require Import PtsSignature Base.
+From McPTS.Core.Syntactic Require Import System.
 From McPTS.Core.Semantic Require Export Domain.
 Import Domain_Notations.
 
@@ -22,11 +22,14 @@ where "'#|' ρ '[' n ']' '|↘' m" := (env_lookup ρ n m) (in custom judg).
 Hint Constructors env_lookup : mcpts.
 
 Inductive eval_exp {P : PtsSig} : exp P -> env P -> domain P -> Prop :=
+(** Sorts *)
 | eval_exp_typ :
   `( {{ ⟦ Sort@s ⟧ ρ ↘ Sort@s }} )
+(** Variables *)
 | eval_exp_var :
-  `({{ #| ρ[x] |↘ m }} ->
-    {{ ⟦ #x ⟧ ρ ↘ m }} )
+  `( {{ #| ρ[x] |↘ m }} ->
+     {{ ⟦ #x ⟧ ρ ↘ m }} )
+(** Functions *)
 | eval_exp_pi :
   `( forall r : Ru_pi P s1 s2 s3,
         {{ ⟦ A ⟧ ρ ↘ a }} ->
@@ -39,6 +42,7 @@ Inductive eval_exp {P : PtsSig} : exp P -> env P -> domain P -> Prop :=
      {{ ⟦ N ⟧ ρ ↘ n }} ->
      {{ $| m & n |↘ m' }} ->
      {{ ⟦ M N ⟧ ρ ↘ m' }} )
+(** Naturals *)
 | eval_exp_nat :
   `( {{ ⟦ ℕ ⟧ ρ ↘ ℕ }} )
 | eval_exp_zero :
@@ -50,11 +54,13 @@ Inductive eval_exp {P : PtsSig} : exp P -> env P -> domain P -> Prop :=
   `( {{ ⟦ M ⟧ ρ ↘ m }} ->
      {{ rec m ⟦return A | zero -> MZ | succ -> MS end⟧ ρ ↘ r }} ->
      {{ ⟦ rec M return A | zero -> MZ | succ -> MS end ⟧ ρ ↘ r }} )
+(** Closures *)
 | eval_exp_sub :
   `( {{ ⟦ σ ⟧s ρ ↘ ρ' }} ->
      {{ ⟦ M ⟧ ρ' ↘ m }} ->
      {{ ⟦ M[σ] ⟧ ρ ↘ m }} )
 where "'⟦' M '⟧' ρ '↘' m" := (eval_exp M ρ m) (in custom judg)
+                                                                  
 with eval_app {P : PtsSig} : domain P -> domain P -> domain P -> Prop :=
 | eval_app_fn :
   `( forall r : Ru_pi P s1 s2 s3,

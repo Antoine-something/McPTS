@@ -1,7 +1,7 @@
+From Stdlib Require Import String.
 From Equations Require Import Equations.
 
-From McPTS Require Import PtsSignature.
-From McPTS.Core Require Import Base.
+From McPTS Require Import PtsSignature Base.
 From McPTS.Core.Syntactic Require Export Syntax.
 
 Reserved Notation "'env'".
@@ -9,7 +9,7 @@ Reserved Notation "'env'".
 Inductive domain (P : PtsSig) : Set :=
 | d_sort : P -> domain P
 | d_pi : forall (s1 s2 s3 : P), Ru_pi P s1 s2 s3 -> domain P -> env P -> exp P -> domain P
-| d_fn : forall (s1 s2 s3 : P), Ru_pi P s1 s2 s3 ->  env P -> exp P -> domain P
+| d_fn : forall (s1 s2 s3 : P), Ru_pi P s1 s2 s3 -> env P -> exp P -> domain P
 | d_nat : domain P
 | d_zero : domain P
 | d_succ : domain P -> domain P
@@ -19,7 +19,7 @@ with domain_ne (P : PtsSig) : Set :=
     representation of names.  That is, this number does not change relative to the
     binding structure it currently exists in.
  *)
-| d_var : forall (x : nat), domain_ne P
+| d_var : nat -> domain_ne P
 | d_app : domain_ne P -> domain_nf P -> domain_ne P
 | d_natrec : env P -> exp P -> domain P -> exp P -> domain_ne P -> domain_ne P
 with domain_nf (P : PtsSig) : Set :=
@@ -79,6 +79,7 @@ Module Domain_Notations.
   Notation "'⇑' a m" := (d_neut a m) (in custom domain at level 0, a custom domain at level 30, m custom domain at level 30) : mcpts_scope.
   Notation "'⇓' a m" := (d_dom a m) (in custom domain at level 0, a custom domain at level 30, m custom domain at level 30) : mcpts_scope.
   Notation "'⇑!' a n" := (d_neut a (d_var n)) (in custom domain at level 0, a custom domain at level 30, n constr at level 0) : mcpts_scope.
+  Notation "'⋅'" := (nil) (in custom domain at level 0) : mcpts_scope.
   Notation "ρ ↦ m" := (extend_env ρ m) (in custom domain at level 20, left associativity, ρ custom domain, m custom domain at level 30) : mcpts_scope.
   Notation "ρ '↯'" := (drop_env ρ) (in custom domain at level 10, ρ custom domain) : mcpts_scope.
 End Domain_Notations.

@@ -2,8 +2,10 @@
 
 -arg -w -arg -cast-in-pattern,-notation-overridden
 
+## Basic tools ##
 theories/LibTactics.v
-theories/Core/Base.v
+theories/Base.v
+
 
 ## PTS* signatures and their properties ##
 theories/PtsSignature/Signatures.v
@@ -16,18 +18,32 @@ theories/PtsSignature.v
 ## Declarative definition of PTS* ##
 theories/Core/Syntactic/Syntax.v
 theories/Core/Syntactic/System/Definitions.v
+theories/Core/Syntactic/System/Lemmas/Instances.v
+theories/Core/Syntactic/System/Lemmas/CorePresup.v
+theories/Core/Syntactic/System/Lemmas/SortLemmas.v
+theories/Core/Syntactic/System/Lemmas/NatLemmas.v
+theories/Core/Syntactic/System/Lemmas/SubstitutionLemmas.v
+theories/Core/Syntactic/System/Lemmas/TypeLemmas.v
+theories/Core/Syntactic/System/Lemmas/VariableLemmas.v
 theories/Core/Syntactic/System/Lemmas.v
-theories/Core/Syntactic/System/Tactics.v
 theories/Core/Syntactic/System.v
 theories/Core/Syntactic/CtxSub.v
 theories/Core/Syntactic/CtxEq.v
 theories/Core/Syntactic/CoreInversions.v
 theories/Core/Syntactic/Presup.v
 theories/Core/Syntactic/SystemOpt.v
+theories/Core/Syntactic/Corollaries/Contexts.v
+theories/Core/Syntactic/Corollaries/Substitutions.v
+theories/Core/Syntactic/Corollaries/TermStructure.v
+theories/Core/Syntactic/Corollaries/Functions.v
+theories/Core/Syntactic/Corollaries/Naturals.v
 theories/Core/Syntactic/Corollaries.v
 theories/Core/Syntactic/SystemAnnotated/Definitions.v
 theories/Core/Syntactic/SystemAnnotated/Lemmas.v
 theories/Core/Syntactic/SystemAnnotated.v
+theories/Core/Syntactic/Weakening/Definitions.v
+theories/Core/Syntactic/Weakening/Lemmas.v
+
 
 ## Evaluation of PTS* ##
 theories/Core/Semantic/Domain.v
@@ -41,7 +57,11 @@ theories/Core/Semantic/Readback.v
 theories/Core/Semantic/NbE.v
 theories/Core/Semantic/PER/Definitions.v
 theories/Core/Semantic/PER/CoreTactics.v
-theories/Core/Semantic/PER/Lemmas.v
+theories/Core/Semantic/PER/CoreLemmas.v
+theories/Core/Semantic/PER/SortLemmas.v
+theories/Core/Semantic/PER/TypeLemmas.v
+theories/Core/Semantic/PER/SubtypingLemmas.v
+theories/Core/Semantic/PER/CtxLemmas.v
 theories/Core/Semantic/PER.v
 theories/Core/Semantic/Realizability.v
 
@@ -64,13 +84,27 @@ theories/Core/Completeness.v
 
 
 ## Soundness of normalization ##
-theories/Core/Soundness/Weakening/Definitions.v
-theories/Core/Soundness/Weakening/Lemmas.v
 theories/Core/Soundness/LogicalRelation/Definitions.v
-theories/Core/Soundness/LogicalRelation/CoreTactics.v
-theories/Core/Soundness/LogicalRelation/CoreLemmas.v
+theories/Core/Soundness/LogicalRelation/Core/Tactics.v
+theories/Core/Soundness/LogicalRelation/Core/BasicRewrite.v
+theories/Core/Soundness/LogicalRelation/Core/SortConstructor.v
+theories/Core/Soundness/LogicalRelation/Core/NatLemmas.v
+theories/Core/Soundness/LogicalRelation/Core/SyntacticEscape.v
+theories/Core/Soundness/LogicalRelation/Core/SyntacticStability.v
+theories/Core/Soundness/LogicalRelation/Core/Extrema.v
+theories/Core/Soundness/LogicalRelation/Core/PEREscape.v
+theories/Core/Soundness/LogicalRelation/Core/Functionality.v
+theories/Core/Soundness/LogicalRelation/Core/Inversion.v
+theories/Core/Soundness/LogicalRelation/Core/PERStability.v
+theories/Core/Soundness/LogicalRelation/Core/Monotonicity.v
 theories/Core/Soundness/LogicalRelation/Core.v
 theories/Core/Soundness/Realizability.v
+theories/Core/Soundness/LogicalRelation/Lemmas/GluRelLemmas.v
+theories/Core/Soundness/LogicalRelation/Lemmas/Uniqueness.v
+theories/Core/Soundness/LogicalRelation/Lemmas/Cumulativity.v
+theories/Core/Soundness/LogicalRelation/Lemmas/Subtyping.v
+theories/Core/Soundness/LogicalRelation/Lemmas/CtxLemmas.v
+theories/Core/Soundness/LogicalRelation/Lemmas/SemJudgLemmas.v
 theories/Core/Soundness/LogicalRelation/Lemmas.v
 theories/Core/Soundness/LogicalRelation.v
 theories/Core/Soundness/ContextCases.v
@@ -109,21 +143,25 @@ theories/Extraction/TypeCheck.v
 
 
 ## Case studies ##
+# MiniML
 theories/CaseStudies/MiniML/Signature.v
 theories/CaseStudies/MiniML/Frontend.v
 theories/CaseStudies/MiniML/Parser.v
 theories/CaseStudies/MiniML/Entrypoint.v
 
+# LF
 theories/CaseStudies/LF/Signature.v
 theories/CaseStudies/LF/Frontend.v
 theories/CaseStudies/LF/Parser.v
 theories/CaseStudies/LF/Entrypoint.v
 
+# Cumulative MLTT
 theories/CaseStudies/MLTTCumul/Signature.v
 theories/CaseStudies/MLTTCumul/Frontend.v
 theories/CaseStudies/MLTTCumul/Parser.v
 theories/CaseStudies/MLTTCumul/Entrypoint.v
 
+# Others (no extraction, only signatures)
 theories/CaseStudies/MLTTNonCumul/Signature.v
 theories/CaseStudies/MLTTOmega/Signature.v
 theories/CaseStudies/STLC/Signature.v

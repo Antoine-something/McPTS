@@ -1,114 +1,113 @@
-From McPTS Require Import LibTactics PtsSignature.
-From McPTS.Core Require Import Base.
+From McPTS Require Import LibTactics PtsSignature Base.
 From McPTS.Core.Syntactic Require Export System CtxSub.
 Import Syntax_Notations.
 
-
-Lemma ctx_eq_refl {P : PtsSig} : forall {Γ : ctx P}, {{ ⊢ Γ }} -> {{ ⊢ Γ ≈ Γ }}.
-Proof with mautosolve.
-  induction 1; mauto 2.
-  econstructor; mauto 3.
-Qed.
-
-#[export]
-Hint Resolve ctx_eq_refl : mcpts.
-
-Lemma ctx_eq_sym {P : PtsSig} : forall {Γ Δ : ctx P}, {{ ⊢ Γ ≈ Δ }} -> {{ ⊢ Δ ≈ Γ }}.
+(** * Stability of judgments under local context equality *)
+Lemma wf_ctx_eq_ctx_subtyp {P} : forall {Γ : ctx P} {Γ'},
+    {{ ⊢ Γ ≈ Γ' }} ->
+    {{ ⊢ Γ' ⊆ Γ }}.
 Proof.
   intros.
-  symmetry.
-  eassumption.
+  symmetry in H.
+  mauto 3.
 Qed.
 
+#[local]
+Ltac solve_ctxeq :=
+  intros; assert {{ ⊢ Γ' ⊆ Γ }} as -> by (eapply wf_ctx_eq_ctx_subtyp; mauto 2); eassumption.
+
+Lemma ctxeq_wf_exp {P : PtsSig} : forall {Γ : ctx P} {Γ' A M}, {{ ⊢ Γ ≈ Γ' }} -> {{ Γ ⊢ M : A }} -> {{ Γ' ⊢ M : A }}.
+Proof. solve_ctxeq. Qed.
+
+Lemma ctxeq_wf_exp_eq {P : PtsSig} : forall {Γ : ctx P} {Γ' A M M'}, {{ ⊢ Γ ≈ Γ' }} -> {{ Γ ⊢ M ≈ M' : A }} -> {{ Γ' ⊢ M ≈ M' : A }}.
+Proof. solve_ctxeq. Qed.
+
+Lemma ctxeq_wf_typ {P : PtsSig} : forall {Γ : ctx P} {Γ' A}, {{ ⊢ Γ ≈ Γ' }} -> {{ Γ ⊢ A }} -> {{ Γ' ⊢ A }}.
+Proof. solve_ctxeq. Qed.
+
+Lemma ctxeq_wf_typ_eq {P : PtsSig} : forall {Γ : ctx P} {Γ' A A'}, {{ ⊢ Γ ≈ Γ' }} -> {{ Γ ⊢ A ≈ A' }} -> {{ Γ' ⊢ A ≈ A' }}.
+Proof. solve_ctxeq. Qed.
+
+Lemma ctxeq_wf_typ_subtyp {P : PtsSig} : forall {Γ : ctx P} {Γ' A A'}, {{ ⊢ Γ ≈ Γ' }} -> {{ Γ ⊢ A ⊆ A' }} -> {{ Γ' ⊢ A ⊆ A' }}.
+Proof. solve_ctxeq. Qed.
+
+Lemma ctxeq_wf_sub {P : PtsSig} : forall {Γ : ctx P} {Γ' Γ'' σ}, {{ ⊢ Γ ≈ Γ' }} -> {{ Γ ⊢s σ : Γ'' }} -> {{ Γ' ⊢s σ : Γ'' }}.
+Proof. solve_ctxeq. Qed.
+
+Lemma ctxeq_wf_sub_eq {P : PtsSig} : forall {Γ : ctx P} {Γ' Γ'' σ σ'}, {{ ⊢Γ ≈ Γ' }} -> {{ Γ ⊢s σ ≈ σ' : Γ'' }} -> {{ Γ' ⊢s σ ≈ σ' : Γ'' }}.
+Proof. solve_ctxeq. Qed.
+
 #[export]
-Hint Resolve ctx_eq_sym : mcpts.
+Hint Resolve ctxeq_wf_exp ctxeq_wf_exp_eq ctxeq_wf_typ ctxeq_wf_typ_eq ctxeq_wf_typ_subtyp ctxeq_wf_sub ctxeq_wf_sub_eq : mcpts.
 
-Lemma ctxeq_exp {P : PtsSig} : forall {Γ : ctx P} {Δ M A}, {{ ⊢ Γ ≈ Δ }} -> {{ Γ ⊢ M : A }} -> {{ Δ ⊢ M : A }}.
-Proof. mauto 4. Qed.
-
-Lemma ctxeq_exp_eq {P : PtsSig} : forall {Γ : ctx P} {Δ M M' A}, {{ ⊢ Γ ≈ Δ }} -> {{ Γ ⊢ M ≈ M' : A }} -> {{ Δ ⊢ M ≈ M' : A }}.
-Proof. mauto 4. Qed.
-
-Lemma ctxeq_sub {P : PtsSig} : forall {Γ : ctx P} {Δ σ Γ'}, {{ ⊢ Γ ≈ Δ }} -> {{ Γ ⊢s σ : Γ' }} -> {{ Δ ⊢s σ : Γ' }}.
-Proof. mauto 4. Qed.
-
-Lemma ctxeq_sub_eq {P : PtsSig} : forall {Γ : ctx P} {Δ σ σ' Γ'}, {{ ⊢ Γ ≈ Δ }} -> {{ Γ ⊢s σ ≈ σ' : Γ' }} -> {{ Δ ⊢s σ ≈ σ' : Γ' }}.
-Proof. mauto 4. Qed. 
-
-Lemma ctxeq_subtyp {P} : forall {Γ : ctx P} {Δ A A'}, {{ ⊢ Γ ≈ Δ }} -> {{ Γ ⊢ A ⊆ A' }} -> {{ Δ ⊢ A ⊆ A' }}.
-Proof. mauto 4. Qed.
-
-Lemma ctxeq_typ {P : PtsSig} : forall {Γ : ctx P} {Δ A}, {{ ⊢ Γ ≈ Δ }} -> {{ Γ ⊢ A }} -> {{ Δ ⊢ A }}.
-Proof. mauto 4. Qed.
-
-Lemma ctxeq_typ_eq {P : PtsSig} : forall {Γ : ctx P} {Δ A B}, {{ ⊢ Γ ≈ Δ }} -> {{ Γ ⊢ A ≈ B }} -> {{ Δ ⊢ A ≈ B }}.
-Proof. mauto 4. Qed.
-
-#[export]
-Hint Resolve ctxeq_exp ctxeq_exp_eq ctxeq_sub ctxeq_sub_eq ctxeq_subtyp ctxeq_typ ctxeq_typ_eq : mcpts.
-
-Lemma ctx_eq_trans {P : PtsSig} : forall {Γ0 Γ1 Γ2 : ctx P}, {{ ⊢ Γ0 ≈ Γ1 }} -> {{ ⊢ Γ1 ≈ Γ2 }} -> {{ ⊢ Γ0 ≈ Γ2 }}.
+Lemma wf_ctx_eq_sym {P : PtsSig} : forall {Γ : ctx P} {Γ'},
+    {{ ⊢ Γ ≈ Γ' }} ->
+    {{ ⊢ Γ' ≈ Γ }}.
+Proof. intros; symmetry; eauto. Qed.
+  
+Lemma wf_ctx_eq_trans {P : PtsSig} : forall {Γ0 : ctx P} {Γ1 Γ2}, {{ ⊢ Γ0 ≈ Γ1 }} -> {{ ⊢ Γ1 ≈ Γ2 }} -> {{ ⊢ Γ0 ≈ Γ2 }}.
 Proof with mautosolve.
   intros * HΓ01.
   gen Γ2.
   induction HΓ01; mauto.
   intros.
   inversion_clear H5.
-  assert {{ ⊢ Γ ≈ Δ0 }} by mauto 2.
+  assert {{ ⊢ Γ ≈ Γ'0 }} by mauto 2.
   econstructor; mauto 3.
   etransitivity; mauto 2.
-  eapply ctxeq_typ_eq; mauto 2.
+  eapply ctxeq_wf_typ_eq; mauto 3.
 Qed.
 
 #[export]
-Hint Resolve ctx_eq_trans : mcpts.
+Hint Resolve wf_ctx_eq_sym wf_ctx_eq_trans : mcpts.
 
 #[export]
-Instance wf_ctx_PER {P : PtsSig} : PER (@wf_ctx_eq P).
+Instance wf_ctx_eq_PER {P : PtsSig} : PER (@wf_ctx_eq P).
 Proof.
-  split.
-  - eauto using ctx_eq_sym.
-  - eauto using ctx_eq_trans.
+  split; eauto using wf_ctx_eq_sym, wf_ctx_eq_trans.
 Qed.
 
-
-
+(** ** Rewrite rules based on context equality *)
 Add Parametric Morphism {P : PtsSig} : (@wf_exp P)
-  with signature wf_ctx_eq ==> eq ==> eq ==> iff as ctxeq_exp_morphism.
+  with signature wf_ctx_eq ==> eq ==> eq ==> iff as ctxeq_wf_exp_morphism.
 Proof.
   intros. split; mauto 3.
 Qed.
 
 
 Add Parametric Morphism {P : PtsSig} : (@wf_exp_eq P)
-  with signature wf_ctx_eq ==> eq ==> eq ==> eq ==> iff as ctxeq_exp_eq_morphism.
+  with signature wf_ctx_eq ==> eq ==> eq ==> eq ==> iff as ctxeq_wf_exp_eq_morphism.
 Proof.
   intros. split; mauto 3.
 Qed.
 
 
 Add Parametric Morphism {P} : (@wf_typ P)
-  with signature wf_ctx_eq ==> eq ==> iff as ctxeq_typ_morphism.
+  with signature wf_ctx_eq ==> eq ==> iff as ctxeq_wf_typ_morphism.
 Proof.
   intros. split; mauto 3.
 Qed.
 
 Add Parametric Morphism {P : PtsSig} : (@wf_typ_eq P)
-  with signature wf_ctx_eq ==> eq ==> eq ==> iff as ctxeq_typ_eq_morphism.
+  with signature wf_ctx_eq ==> eq ==> eq ==> iff as ctxeq_wf_typ_eq_morphism.
 Proof.
   intros. split; mauto 3.
 Qed.
 
+Add Parametric Morphism {P : PtsSig} : (@wf_typ_subtyp P)
+  with signature wf_ctx_eq ==> eq ==> eq ==> iff as ctxeq_wf_typ_subtyp_morphism.
+Proof.
+  intros. split; mauto 3.
+Qed.
 
 Add Parametric Morphism {P : PtsSig} : (@wf_sub P)
-  with signature wf_ctx_eq ==> eq ==> eq ==> iff as ctxeq_sub_morphism.
+  with signature wf_ctx_eq ==> eq ==> eq ==> iff as ctxeq_wf_sub_morphism.
 Proof.
   intros. split; mauto 3.
 Qed.
 
-
 Add Parametric Morphism {P : PtsSig} : (@wf_sub_eq P)
-  with signature wf_ctx_eq ==> eq ==> eq ==> eq ==> iff as ctxeq_sub_eq_morphism.
+  with signature wf_ctx_eq ==> eq ==> eq ==> eq ==> iff as ctxeq_wf_sub_eq_morphism.
 Proof.
   intros. split; mauto 3.
 Qed.

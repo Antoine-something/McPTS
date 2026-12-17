@@ -1,7 +1,7 @@
-From Coq Require Import Lia PeanoNat Relations.
+From Stdlib Require Import Lia PeanoNat Relations.
 
-From McPTS Require Import PtsSignature LibTactics.
-From McPTS.Core Require Import Base.
+From McPTS Require Import PtsSignature LibTactics Base.
+From McPTS.Core.Syntactic Require Import System.
 From McPTS.Core.Semantic Require Import Evaluation.
 From McPTS.Core.Semantic.Readback Require Import Definitions.
 Import Domain_Notations.
@@ -25,6 +25,7 @@ Section functional_read.
             A1 = A2).
   Proof with (functional_eval_rewrite_clear; f_equal; solve [eauto]) using.
     apply read_mut_ind; intros.
+
     1,3-9,10,12,13: progressive_inversion...
 
     - progressive_invert H2.
@@ -45,7 +46,7 @@ Section functional_read.
       reflexivity.
   Qed.
 
-  Corollary functional_read_nf {P : PtsSig} : forall i (v : domain_nf P) V1 V2,
+  Corollary functional_read_nf {P : PtsSig} : forall {v : domain_nf P} {i V1 V2},
       {{ Rnf v in i ↘ V1 }} ->
       {{ Rnf v in i ↘ V2 }} ->
       V1 = V2.
@@ -53,7 +54,7 @@ Section functional_read.
     pose proof @functional_read P; firstorder.
   Qed.
 
-  Lemma functional_read_ne {P : PtsSig} : forall i (e : domain_ne P) E1 E2,
+  Lemma functional_read_ne {P : PtsSig} : forall {e : domain_ne P} {i E1 E2},
       {{ Rne e in i ↘ E1 }} ->
       {{ Rne e in i ↘ E2 }} ->
       E1 = E2.
@@ -61,7 +62,7 @@ Section functional_read.
     pose proof @functional_read P; firstorder.
   Qed.
 
-  Lemma functional_read_typ {P : PtsSig} : forall i (a : domain P) A1 A2,
+  Lemma functional_read_typ {P : PtsSig} : forall {a : domain P} {i A1 A2},
       {{ Rtyp a in i ↘ A1 }} ->
       {{ Rtyp a in i ↘ A2 }} ->
       A1 = A2.

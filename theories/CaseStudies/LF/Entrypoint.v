@@ -1,10 +1,10 @@
-From Coq Require Extraction.
-From Coq Require Import ExtrOcamlBasic ExtrOcamlNatInt ExtrOcamlNativeString ExtrOcamlZInt.
+From Stdlib Require Extraction.
+From Stdlib Require Import ExtrOcamlBasic ExtrOcamlNatInt ExtrOcamlNativeString ExtrOcamlZInt.
 
 From Equations Require Import Equations.
 
-From McPTS Require Import PtsSignature LibTactics.
-From McPTS.Core Require Import Base Completeness Soundness.
+From McPTS Require Import PtsSignature LibTactics Base.
+From McPTS.Core Require Import Completeness Soundness.
 From McPTS.Core.Syntactic Require Import SystemOpt.
 From McPTS.Extraction Require Import NbE TypeCheck.
 From McPTS.Frontend Require Import Elaborator.

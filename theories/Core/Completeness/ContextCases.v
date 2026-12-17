@@ -1,35 +1,39 @@
-From Coq Require Import Morphisms_Relations.
+From Stdlib Require Import Morphisms_Relations.
 
-From McPTS Require Import PtsSignature LibTactics.
-From McPTS.Core Require Import Base.
+From McPTS Require Import PtsSignature LibTactics Base.
+From McPTS.Core.Syntactic Require Import System.
 From McPTS.Core.Completeness Require Import LogicalRelation SortCases.
 Import Domain_Notations.
 
-Proposition valid_ctx_empty {P : PtsSig} {pred_P : PredicativeSig P} :
-  {{ ⟪ pred_P ⟫ ⊨ ⋅ }}.
+(** ** Empty context cases *)
+Proposition valid_ctx_empty {P : PtsSig} {pred_P : PredicativeSig P} : 
+    {{ ⟪ pred_P ⟫ ⊨ ⋅ }}.
 Proof.
-  do 2 econstructor.
+  do 2 econstructor; mauto 2.
   apply Equivalence_Reflexive.
 Qed.
-
-#[export]
-Hint Resolve valid_ctx_empty : mcpts.
 
 Lemma rel_ctx_empty {P} {pred_P : PredicativeSig P} :
   {{ ⟪ pred_P ⟫ ⊨ ⋅ ≈ ⋅ }}.
 Proof.
-  apply valid_ctx_empty.
+  do 2 econstructor; mauto 2.
+  apply Equivalence_Reflexive.
 Qed.
 
-#[export]
-Hint Resolve rel_ctx_empty : mcpts.
+Lemma rel_ctx_sub_empty {P : PtsSig} {pred_P : PredicativeSig P} :
+    {{ SubC ⋅ <: ⋅ ∈ per_ctx_subtyp pred_P }}.
+Proof. mauto. Qed.
 
+#[export]
+Hint Resolve valid_ctx_empty rel_ctx_empty rel_ctx_sub_empty : mcpts.
+
+(** Context extension cases *)
 Lemma rel_ctx_extend {P : PtsSig} {pred_P : PredicativeSig P} : forall {Γ Γ' A A'},
     {{ ⟪ pred_P ⟫ ⊨ Γ ≈ Γ' }} ->
     {{ ⟪ pred_P ⟫ Γ ⊨ A ≈ A' }} ->
     {{ ⟪ pred_P ⟫ ⊨ Γ, A ≈ Γ', A' }}.
 Proof with intuition.
-  intros * [] [env_relΓ]%rel_exp_of_typ_unsorted_inversion1.
+  intros * [] [env_relΓ]%rel_typ_inversion1.
   pose env_relΓ.
   destruct_conjs.
   handle_per_ctx_env_irrel.
@@ -37,56 +41,56 @@ Proof with intuition.
   per_ctx_env_econstructor; eauto.
   - instantiate (1 := fun ρ ρ' (equiv_ρ_ρ' : env_relΓ ρ ρ') m m' =>
                         forall R,
-                          rel_typ_unsorted pred_P A ρ A' ρ' R ->
+                          rel_typ pred_P A ρ A' ρ' R ->
                           R m m').
     intros.
     (on_all_hyp: destruct_rel_by_assumption env_relΓ).
     match_by_head (@per_typ P) ltac:(fun H => destruct H as [elem_relA]).
     econstructor; eauto.
     apply -> per_typ_elem_morphism_iff; eauto.
-    split; intros; destruct_by_head (@rel_typ_unsorted P); handle_per_typ_elem_irrel...
-    assert (rel_typ_unsorted pred_P A ρ A' ρ' elem_relA) by mauto.
+    split; intros; destruct_by_head (@rel_typ P); handle_per_typ_elem_irrel...
+    assert (rel_typ pred_P A ρ A' ρ' elem_relA) by mauto.
     intuition.
   - apply Equivalence_Reflexive.
 Qed.
 
-Lemma rel_ctx_extend_het {P} {pred_P : PredicativeSig P} : forall {Γ Δ A A'},
-    {{ ⟪ pred_P ⟫ ⊨ Γ ≈ Δ }} ->
-    {{ ⟪ pred_P ⟫ Γ ⊨ A }} ->
-    {{ ⟪ pred_P ⟫ Γ ⊨ A' }} ->
-    {{ ⟪ pred_P ⟫ Δ ⊨ A }} ->
-    {{ ⟪ pred_P ⟫ Δ ⊨ A' }} ->
-    {{ ⟪ pred_P ⟫ Γ ⊨ A ≈ A' }} ->
-    {{ ⟪ pred_P ⟫ Δ ⊨ A ≈ A' }} ->
-    {{ ⟪ pred_P ⟫ ⊨ Γ, A ≈ Δ, A' }}.
-Proof.
-  intros * [] [env_relΓ]%rel_exp_of_typ_unsorted_inversion1 []%rel_exp_of_typ_unsorted_inversion1
-             [env_relΔ]%rel_exp_of_typ_unsorted_inversion1 []%rel_exp_of_typ_unsorted_inversion1
-             []%rel_exp_of_typ_unsorted_inversion1 []%rel_exp_of_typ_unsorted_inversion1.
-  destruct_conjs.
-  handle_per_ctx_env_irrel.
-  eexists.
-  per_ctx_env_econstructor; eauto.
-  - instantiate (1 := fun ρ ρ' (equiv_ρ_ρ' : x ρ ρ') m m' =>
-                        forall R,
-                          rel_typ_unsorted pred_P A ρ A' ρ' R ->
-                          R m m').
-    intros.
-    (on_all_hyp: destruct_rel_by_assumption x).
-    match_by_head (@per_typ P) ltac:(fun H => destruct H as [elem_relA]).
-    econstructor; eauto.
-    destruct_by_head (@per_typ P).
-    simplify_evals.
-    handle_per_typ_elem_irrel.
-    apply -> per_typ_elem_morphism_iff; [apply H2 | reflexivity | reflexivity |].
-    split; intros; destruct_by_head (@rel_typ_unsorted P); handle_per_typ_elem_irrel;
-      assert (rel_typ_unsorted pred_P A ρ A' ρ' x1) by mauto;
-      intuition.
+(* Lemma rel_ctx_extend_het {P} {pred_P : PredicativeSig P} : forall {Γ Δ A A'}, *)
+(*     {{ ⟪ pred_P ⟫ ⊨ Γ ≈ Δ }} -> *)
+(*     {{ ⟪ pred_P ⟫ Γ ⊨ A }} -> *)
+(*     {{ ⟪ pred_P ⟫ Γ ⊨ A' }} -> *)
+(*     {{ ⟪ pred_P ⟫ Δ ⊨ A }} -> *)
+(*     {{ ⟪ pred_P ⟫ Δ ⊨ A' }} -> *)
+(*     {{ ⟪ pred_P ⟫ Γ ⊨ A ≈ A' }} -> *)
+(*     {{ ⟪ pred_P ⟫ Δ ⊨ A ≈ A' }} -> *)
+(*     {{ ⟪ pred_P ⟫ ⊨ Γ, A ≈ Δ, A' }}. *)
+(* Proof. *)
+(*   intros * [] [env_relΓ]%rel_typ_inversion1 []%rel_typ_inversion1 *)
+(*              [env_relΔ]%rel_typ_inversion1 []%rel_typ_inversion1 *)
+(*              []%rel_typ_inversion1 []%rel_typ_inversion1. *)
+(*   destruct_conjs. *)
+(*   handle_per_ctx_env_irrel. *)
+(*   eexists. *)
+(*   per_ctx_env_econstructor; eauto. *)
+(*   - instantiate (1 := fun ρ ρ' (equiv_ρ_ρ' : x ρ ρ') m m' => *)
+(*                         forall R, *)
+(*                           rel_typ pred_P A ρ A' ρ' R -> *)
+(*                           R m m'). *)
+(*     intros. *)
+(*     (on_all_hyp: destruct_rel_by_assumption x). *)
+(*     match_by_head (@per_typ P) ltac:(fun H => destruct H as [elem_relA]). *)
+(*     econstructor; eauto. *)
+(*     destruct_by_head (@per_typ P). *)
+(*     simplify_evals. *)
+(*     handle_per_typ_elem_irrel. *)
+(*     apply -> per_typ_elem_morphism_iff; [apply H2 | reflexivity | reflexivity |]. *)
+(*     split; intros; destruct_by_head (@rel_typ P); handle_per_typ_elem_irrel; *)
+(*       assert (rel_typ pred_P A ρ A' ρ' x1) by mauto; *)
+(*       intuition. *)
 
-  - apply Equivalence_Reflexive.
-Qed.
+(*   - apply Equivalence_Reflexive. *)
+(* Qed. *)
 
-Lemma rel_ctx_extend' {P : PtsSig} {pred_P : PredicativeSig P} : forall {Γ A},
+Lemma valid_ctx_extend {P : PtsSig} {pred_P : PredicativeSig P} : forall {Γ A},
     {{ ⟪ pred_P ⟫ Γ ⊨ A }} ->
     {{ ⟪ pred_P ⟫ ⊨ Γ, A }}.
 Proof.
@@ -97,20 +101,16 @@ Proof.
 Qed.
 
 #[export]
-Hint Resolve rel_ctx_extend rel_ctx_extend_het rel_ctx_extend' : mcpts.
+Hint Resolve rel_ctx_extend valid_ctx_extend : mcpts.
 
-Lemma rel_ctx_sub_empty {P : PtsSig} {pred_P : PredicativeSig P} :
-  {{⟪ pred_P ⟫ SubE ⋅ <: ⋅ }}.
-Proof. mauto. Qed.
-
-Lemma rel_ctx_sub_extend {P : PtsSig} {pred_P : PredicativeSig P} : forall (Γ : ctx P) Δ A A',
-  {{ ⟪ pred_P ⟫ SubE Γ <: Δ }} ->
+Lemma rel_ctx_sub_extend {P : PtsSig} {pred_P : PredicativeSig P} : forall Γ Γ' A A',
+  {{ SubC Γ <: Γ' ∈ per_ctx_subtyp pred_P }} ->
   {{ ⟪ pred_P ⟫ Γ ⊨ A }} ->
-  {{ ⟪ pred_P ⟫ Δ ⊨ A' }} ->
+  {{ ⟪ pred_P ⟫ Γ' ⊨ A' }} ->
   {{ ⟪ pred_P ⟫ Γ ⊨ A ⊆ A' }} ->
-  {{ ⟪ pred_P ⟫ SubE Γ , A <: Δ , A' }}.
+  {{ SubC Γ , A <: Γ' , A' ∈ per_ctx_subtyp pred_P }}.
 Proof.
-  intros * ? []%rel_ctx_extend' []%rel_ctx_extend' [env_relΓ].
+  intros * ? []%valid_ctx_extend []%valid_ctx_extend [env_relΓ].
   pose env_relΓ.
   destruct_conjs.
   

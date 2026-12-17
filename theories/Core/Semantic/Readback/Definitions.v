@@ -1,5 +1,4 @@
-From McPTS Require Import PtsSignature.
-From McPTS.Core Require Import Base.
+From McPTS Require Import PtsSignature Base.
 From McPTS.Core.Semantic Require Import Evaluation.
 From McPTS.Core.Semantic Require Export Domain.
 Import Domain_Notations.

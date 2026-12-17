@@ -46,7 +46,7 @@ clean: $(COQMAKEFILE)
 force: ;
 
 $(COQMAKEFILE): $(COQPROJECTFILE)
-	$(COQBIN)coq_makefile -f "$?" -o "$@"
+	$(COQBIN)rocq makefile -f "$?" -o "$@"
 
 $(COQPROJECTFILE): ;
 

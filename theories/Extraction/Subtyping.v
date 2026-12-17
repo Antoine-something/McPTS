@@ -1,5 +1,5 @@
 From McPTS Require Import PtsSignature LibTactics.
-From McPTS.Core Require Import Base.
+From McPTS Require Import Base.
 From McPTS.Algorithmic Require Export Subtyping.
 From McPTS.Extraction Require Import NbE PseudoMonadic.
 From Equations Require Import Equations.

@@ -1,7 +1,7 @@
 From Equations Require Import Equations.
 
 From McPTS Require Import PtsSignature LibTactics.
-From McPTS.Core Require Import Base.
+From McPTS Require Import Base.
 From McPTS.Core.Semantic Require Export NbE.
 From McPTS.Extraction Require Import Evaluation Readback.
 Import Domain_Notations.

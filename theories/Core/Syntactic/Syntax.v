@@ -1,7 +1,5 @@
-From Coq Require Import List String.
-From Coq Require Import Program.Equality.
-From McPTS Require Import PtsSignature.
-From McPTS.Core Require Import Base.
+From Stdlib Require Import Arith List String Program.Equality.
+From McPTS Require Import PtsSignature Base.
 
 
 (** * Abstract Syntax Tree *)
@@ -45,7 +43,7 @@ Arguments a_extend {_}.
 
 
 Notation typ := (fun P => exp P).
-Notation ctx := (fun (P : PtsSig) => list (typ P)%type).
+Notation ctx := (fun (P : PtsSig) => list (typ P)).
 
 Fixpoint nat_to_exp {P : PtsSig} (n : nat) : exp P :=
   match n with
@@ -183,7 +181,7 @@ Proof.
       * right.
         injection.
         eassumption.
-  - intros; decide equality; try apply PeanoNat.Nat.eq_dec.
+  - intros; decide equality; apply PeanoNat.Nat.eq_dec.
 Defined.
 
 Definition q {P : PtsSig} (σ : sub P) := a_extend (a_compose σ a_weaken) (a_var 0).
@@ -209,6 +207,7 @@ Module Syntax_Notations.
   Notation "'^' x" := x (in custom exp at level 0, x constr at level 0) : mcpts_scope.
   Notation "x" := x (in custom exp at level 0, x ident) : mcpts_scope.
 
+  (** Notation for expressions *)
   Notation "'Sort' @ s" := (a_st s) (in custom exp at level 0, s constr at level 0, format "'Sort' @ s") : mcpts_scope.
   Notation "'ℕ'" := a_nat (in custom exp at level 0) : mcpts_scope.
   Notation "'zero'" := a_zero (in custom exp at level 0) : mcpts_scope.
@@ -220,15 +219,18 @@ Module Syntax_Notations.
   Notation "f x .. y" := (a_app .. (a_app f x) .. y) (in custom exp at level 40, f custom exp, x custom exp at next level, y custom exp at next level) : mcpts_scope.
   Notation "'#' n" := (a_var n) (in custom exp at level 0, n constr at level 0, format "'#' n") : mcpts_scope.
 
+  (** Notation for substitutions *)
   Notation "'Id'" := a_id (in custom exp at level 0) : mcpts_scope.
   Notation "'Wk'" := a_weaken (in custom exp at level 0) : mcpts_scope.
   Notation "σ ∘ τ" := (a_compose σ τ) (in custom exp at level 40, right associativity, format "σ ∘ τ") : mcpts_scope.
   Notation "σ ,, e" := (a_extend σ e) (in custom exp at level 50, left associativity, format "σ ,, e") : mcpts_scope.
   Notation "'q' σ" := (q σ) (in custom exp at level 30) : mcpts_scope.
 
+  (** Notation for contexts *)
   Notation "⋅" := nil (in custom exp at level 0) : mcpts_scope.
   Notation "Γ , A" := (cons A Γ) (in custom exp at level 50, left associativity, format "Γ ,  A") : mcpts_scope.
 
+  (** Notation for neutral/normal forms *)
   Notation "n{{{ x }}}" := x (at level 0, x custom nf at level 99, format "'n{{{'  x  '}}}'") : mcpts_scope.
   Notation "( x )" := x (in custom nf at level 0, x custom nf at level 60) : mcpts_scope.
   Notation "'^' x" := x (in custom nf at level 0, x constr at level 0) : mcpts_scope.
