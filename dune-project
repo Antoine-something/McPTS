@@ -25,7 +25,7 @@ PTS* signature satisfies three conditions: Predicativity, functionality, and dec
  (depends
   (ocaml (>= "5.4.0"))
   (rocq-core (= "9.1.1"))
-  (menhir (= "20240715"))
+  (menhir (= "20260209"))
   (coq-menhirlib (= "20260209"))
   (rocq-equations (= "1.3.1+9.1"))
   (ppx_expect (>= "0.16.0"))
