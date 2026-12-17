@@ -1,4 +1,4 @@
-From Coq Require Import List Classes.RelationClasses Setoid Morphisms String.
+From Stdlib Require Import List Classes.RelationClasses Setoid Morphisms String.
 
 From McPTS Require Import PtsSignature LibTactics Base.
 From McPTS.Core.Syntactic Require Export Syntax System.Definitions.

@@ -1,6 +1,6 @@
 %{
 
-From Coq Require Import List String.
+From Stdlib Require Import List String.
 
 From McPTS.CaseStudies.MiniML Require Import Frontend.
 

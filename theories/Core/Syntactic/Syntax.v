@@ -1,5 +1,4 @@
-From Coq Require Import Arith List String.
-From Coq Require Import Program.Equality.
+From Stdlib Require Import Arith List String Program.Equality.
 From McPTS Require Import PtsSignature Base.
 
 

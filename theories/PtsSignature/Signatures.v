@@ -1,4 +1,4 @@
-From Coq Require Import RelationClasses.
+From Stdlib Require Import RelationClasses.
 
 Record PtsSig : Type :=
   mkPtsSig {

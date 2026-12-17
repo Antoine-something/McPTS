@@ -1,4 +1,4 @@
-From Coq Require Import Program.Equality Nat.
+From Stdlib Require Import Program.Equality Nat.
 
 From McPTS Require Import LibTactics PtsSignature Base.
 From McPTS.Core.Syntactic.Weakening Require Import Definitions.

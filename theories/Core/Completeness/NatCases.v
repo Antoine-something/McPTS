@@ -1,4 +1,4 @@
-From Coq Require Import Morphisms_Relations.
+From Stdlib Require Import Morphisms_Relations.
 
 From McPTS Require Import PtsSignature LibTactics Base.
 From McPTS.Core.Completeness Require Import LogicalRelation SubstitutionCases TermStructureCases SortCases.

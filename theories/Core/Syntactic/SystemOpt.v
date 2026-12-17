@@ -1,4 +1,4 @@
-From Coq Require Import Setoid.
+From Stdlib Require Import Setoid.
 From McPTS Require Import PtsSignature LibTactics Base.
 From McPTS.Core.Syntactic Require Export CoreInversions Presup.
 Import Syntax_Notations.

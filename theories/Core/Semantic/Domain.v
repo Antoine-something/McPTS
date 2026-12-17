@@ -1,4 +1,4 @@
-From Coq Require Import String.
+From Stdlib Require Import String.
 From Equations Require Import Equations.
 
 From McPTS Require Import PtsSignature Base.

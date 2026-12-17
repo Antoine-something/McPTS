@@ -1,4 +1,4 @@
-From Coq Require Import RelationClasses.
+From Stdlib Require Import RelationClasses.
 From McPTS Require Import PtsSignature LibTactics Base.
 From McPTS.Core Require Export Completeness.
 From McPTS.Core.Semantic Require Import Realizability.

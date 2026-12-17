@@ -1,4 +1,4 @@
-From Coq Require Import Equivalence Morphisms Morphisms_Prop Morphisms_Relations Relation_Definitions RelationClasses.
+From Stdlib Require Import Equivalence Morphisms Morphisms_Prop Morphisms_Relations Relation_Definitions RelationClasses.
 
 From McPTS Require Import PtsSignature LibTactics Base.
 From McPTS.Core.Completeness Require Import FundamentalTheorem.

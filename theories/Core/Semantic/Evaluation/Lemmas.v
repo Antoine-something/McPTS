@@ -1,4 +1,4 @@
-From Coq Require Import Lia PeanoNat Relations Logic.
+From Stdlib Require Import Lia PeanoNat Relations Logic.
 
 From McPTS Require Import PtsSignature LibTactics Base.
 From McPTS.Core.Syntactic Require Import System.

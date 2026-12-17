@@ -1,4 +1,4 @@
-From Coq Require Import String.
+From Stdlib Require Import String.
 From McPTS Require Import PtsSignature Base.
 From McPTS.Core.Syntactic Require Export Syntax System.
 Import Syntax_Notations.

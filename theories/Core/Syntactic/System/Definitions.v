@@ -1,4 +1,4 @@
-From Coq Require Import List Classes.RelationClasses Setoid Morphisms String.
+From Stdlib Require Import List Classes.RelationClasses Setoid Morphisms String.
 
 From McPTS Require Import PtsSignature LibTactics Base.
 From McPTS.Core.Syntactic Require Export Syntax.
@@ -461,26 +461,6 @@ Combined Scheme syntactic_wf_mut_ind from
   wf_typ_subtyp_mut_ind,
   wf_sub_mut_ind,
   wf_sub_eq_mut_ind.  
-
-(* Scheme wf_ctx_local_mut_ind := Induction for wf_ctx Sort Prop *)
-(* with wf_ctx_subtyp_local_mut_ind := Induction for wf_ctx_subtyp Sort Prop *)
-(* with wf_exp_local_mut_ind := Induction for wf_exp Sort Prop *)
-(* with wf_exp_eq_local_mut_ind := Induction for wf_exp_eq Sort Prop *)
-(* with wf_typ_local_mut_ind := Induction for wf_typ Sort Prop *)
-(* with wf_typ_eq_local_mut_ind := Induction for wf_typ_eq Sort Prop *)
-(* with wf_typ_subtyp_local_mut_ind := Induction for wf_typ_subtyp Sort Prop      *)
-(* with wf_sub_local_mut_ind := Induction for wf_sub Sort Prop *)
-(* with wf_sub_eq_local_mut_ind := Induction for wf_sub_eq Sort Prop. *)
-(* Combined Scheme syntactic_wf_local_mut_ind from *)
-(*   wf_ctx_local_mut_ind, *)
-(*   wf_ctx_subtyp_local_mut_ind, *)
-(*   wf_exp_local_mut_ind, *)
-(*   wf_exp_eq_local_mut_ind, *)
-(*   wf_typ_local_mut_ind, *)
-(*   wf_typ_eq_local_mut_ind, *)
-(*   wf_typ_subtyp_local_mut_ind, *)
-(*   wf_sub_local_mut_ind, *)
-(*   wf_sub_eq_local_mut_ind.   *)
 
 Scheme wf_exp_no_ctx_mut_ind := Induction for wf_exp Sort Prop
 with wf_exp_eq_no_ctx_mut_ind := Induction for wf_exp_eq Sort Prop

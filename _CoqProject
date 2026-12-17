@@ -134,30 +134,34 @@ theories/Algorithmic/Typing.v
 
 
 ## Extraction ##
-theories/Extraction/Evaluation.v
-theories/Extraction/Readback.v
-theories/Extraction/NbE.v
-theories/Extraction/PseudoMonadic.v
-theories/Extraction/Subtyping.v
-theories/Extraction/TypeCheck.v
+# theories/Extraction/Evaluation.v
+# theories/Extraction/Readback.v
+# theories/Extraction/NbE.v
+# theories/Extraction/PseudoMonadic.v
+# theories/Extraction/Subtyping.v
+# theories/Extraction/TypeCheck.v
 
 
-Case studies ##
-theories/CaseStudies/MiniML/Signature.v
-theories/CaseStudies/MiniML/Frontend.v
-theories/CaseStudies/MiniML/Parser.v
-theories/CaseStudies/MiniML/Entrypoint.v
+# ## Case studies ##
+# # MiniML
+# theories/CaseStudies/MiniML/Signature.v
+# theories/CaseStudies/MiniML/Frontend.v
+# theories/CaseStudies/MiniML/Parser.v
+# theories/CaseStudies/MiniML/Entrypoint.v
 
-theories/CaseStudies/LF/Signature.v
-theories/CaseStudies/LF/Frontend.v
-theories/CaseStudies/LF/Parser.v
-theories/CaseStudies/LF/Entrypoint.v
+# # LF
+# theories/CaseStudies/LF/Signature.v
+# theories/CaseStudies/LF/Frontend.v
+# theories/CaseStudies/LF/Parser.v
+# theories/CaseStudies/LF/Entrypoint.v
 
-theories/CaseStudies/MLTTCumul/Signature.v
-theories/CaseStudies/MLTTCumul/Frontend.v
-theories/CaseStudies/MLTTCumul/Parser.v
-theories/CaseStudies/MLTTCumul/Entrypoint.v
+# # Cumulative MLTT
+# theories/CaseStudies/MLTTCumul/Signature.v
+# theories/CaseStudies/MLTTCumul/Frontend.v
+# theories/CaseStudies/MLTTCumul/Parser.v
+# theories/CaseStudies/MLTTCumul/Entrypoint.v
 
-theories/CaseStudies/MLTTNonCumul/Signature.v
-theories/CaseStudies/MLTTOmega/Signature.v
-theories/CaseStudies/STLC/Signature.v
+# # Others (no extraction, only signatures)
+# theories/CaseStudies/MLTTNonCumul/Signature.v
+# theories/CaseStudies/MLTTOmega/Signature.v
+# theories/CaseStudies/STLC/Signature.v

@@ -1,4 +1,4 @@
-From Coq Require Import Relations.
+From Stdlib Require Import Relations.
 From McPTS Require Import PtsSignature Base.
 From McPTS.Core.Semantic Require Export PER.
 Import Domain_Notations.
