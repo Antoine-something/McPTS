@@ -1,6 +1,6 @@
 From McPTS Require Import PtsSignature LibTactics.
 From McPTS.Algorithmic.Subtyping Require Import Definitions.
-From McPTS.Core Require Import Base Soundness.
+From McPTS Require Import Base Soundness.
 From McPTS.Core.Syntactic Require Import SystemOpt.
 From McPTS.Core.Completeness.Consequences Require Import Rules.
 Import Domain_Notations.

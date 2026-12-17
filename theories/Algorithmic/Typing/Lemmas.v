@@ -1,7 +1,7 @@
 From McPTS Require Import PtsSignature LibTactics.
 From McPTS.Algorithmic.Typing Require Import Definitions.
 From McPTS.Algorithmic Require Import Subtyping.
-From McPTS.Core Require Import Base.
+From McPTS Require Import Base.
 From McPTS.Core.Completeness Require Import Consequences.Rules.
 From McPTS.Core.Semantic Require Import Consequences.
 From McPTS.Frontend Require Import Elaborator.

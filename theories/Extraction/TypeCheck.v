@@ -3,7 +3,7 @@ From Equations Require Import Equations.
 
 From McPTS Require Import PtsSignature LibTactics.
 From McPTS.Algorithmic Require Import Typing.
-From McPTS.Core Require Import Base.
+From McPTS Require Import Base.
 From McPTS.Core.Semantic Require Import Consequences Realizability.
 From McPTS.Extraction Require Import NbE PseudoMonadic Subtyping.
 From McPTS.Frontend Require Import Elaborator.

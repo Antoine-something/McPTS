@@ -1,5 +1,5 @@
 From McPTS Require Import PtsSignature.
-From McPTS.Core Require Import Base.
+From McPTS Require Import Base.
 From McPTS.Core.Semantic Require Export NbE.
 From McPTS.Core.Syntactic Require Export SystemOpt.
 Import Syntax_Notations.
