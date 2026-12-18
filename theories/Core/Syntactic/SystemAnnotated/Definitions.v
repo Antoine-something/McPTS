@@ -51,23 +51,23 @@ with wf_exp_ann {P : PtsSig} : ctx P -> ctx_anns P -> typ P -> typ_ann P -> exp 
 
 (** Functions *)
 | wf_exp_pi_ann :
-  `( forall (r : Ru_pi P s1 s2 s3),
-        {{ Γ @ annsΓ ⊫ A : Sort@s1 @ so1 }} ->
-        {{ Γ, A @ annsΓ, ^(so_Some s1) ⊫ B : Sort@s2 @ so2 }} ->
-        {{ Γ @ annsΓ ⊫ Π r A B : Sort@s3 @ ^so_None }} )
+  `( Ru_pi P s1 s2 s3 ->
+     {{ Γ @ annsΓ ⊫ A : Sort@s1 @ so1 }} ->
+     {{ Γ, A @ annsΓ, ^(so_Some s1) ⊫ B : Sort@s2 @ so2 }} ->
+     {{ Γ @ annsΓ ⊫ Π A B : Sort@s3 @ ^so_None }} )
 | wf_exp_fn_ann :
-  `( forall (r : Ru_pi P s1 s2 s3),
-        {{ Γ @ annsΓ ⊫ A : Sort@s1 @ so1 }} ->
-        {{ Γ, A @ annsΓ, ^(so_Some s1) ⊫ B : Sort@s2 @ so2 }} ->
-        {{ Γ, A @ annsΓ, ^(so_Some s1) ⊫ M : B @ ^(so_Some s2) }} ->
-        {{ Γ @ annsΓ ⊫ λ r A B M : Π r A B @ ^(so_Some s3) }} )
+  `( Ru_pi P s1 s2 s3 ->
+     {{ Γ @ annsΓ ⊫ A : Sort@s1 @ so1 }} ->
+     {{ Γ, A @ annsΓ, ^(so_Some s1) ⊫ B : Sort@s2 @ so2 }} ->
+     {{ Γ, A @ annsΓ, ^(so_Some s1) ⊫ M : B @ ^(so_Some s2) }} ->
+     {{ Γ @ annsΓ ⊫ λ A B M : Π A B @ ^(so_Some s3) }} )
 | wf_exp_app_ann :
-  `( forall (r : Ru_pi P s1 s2 s3),
-        {{ Γ @ annsΓ ⊫ A : Sort@s1 @ so1 }} ->
-        {{ Γ, A @ annsΓ, ^(so_Some s1) ⊫ B : Sort@s2 @ so2 }} ->
-        {{ Γ @ annsΓ ⊫ M : Π r A B @ ^(so_Some s3) }} ->
-        {{ Γ @ annsΓ ⊫ N : A @ ^(so_Some s1) }} ->
-        {{ Γ @ annsΓ ⊫ M N : B[Id,,N] @ ^(so_Some s2) }} )
+  `( Ru_pi P s1 s2 s3 ->
+     {{ Γ @ annsΓ ⊫ A : Sort@s1 @ so1 }} ->
+     {{ Γ, A @ annsΓ, ^(so_Some s1) ⊫ B : Sort@s2 @ so2 }} ->
+     {{ Γ @ annsΓ ⊫ M : Π A B @ ^(so_Some s3) }} ->
+     {{ Γ @ annsΓ ⊫ N : A @ ^(so_Some s1) }} ->
+     {{ Γ @ annsΓ ⊫ M N : B[Id,,N] @ ^(so_Some s2) }} )
 
 (** Variables *)
 | wf_exp_vlookup_ann :
@@ -77,24 +77,24 @@ with wf_exp_ann {P : PtsSig} : ctx P -> ctx_anns P -> typ P -> typ_ann P -> exp 
    
 (** Naturals *)
 | wf_exp_nat_ann :
-  `( forall (r : Ru_nat P sn),
-        {{ ⊫ Γ @ annsΓ}} ->
-        {{ Γ @ annsΓ ⊫ ℕ : Sort@sn @ ^so_None }} )
+  `( Ru_nat P sn ->
+     {{ ⊫ Γ @ annsΓ}} ->
+     {{ Γ @ annsΓ ⊫ ℕ : Sort@sn @ ^so_None }} )
 | wf_exp_zero_ann :
-  `( forall (r : Ru_nat P sn),
-        {{ ⊫ Γ @ annsΓ }} ->
-        {{ Γ @ annsΓ ⊫ zero : ℕ @ ^(so_Some sn) }} )
+  `( Ru_nat P sn ->
+     {{ ⊫ Γ @ annsΓ }} ->
+     {{ Γ @ annsΓ ⊫ zero : ℕ @ ^(so_Some sn) }} )
 | wf_exp_succ_ann :
-  `( forall (r : Ru_nat P sn),
-        {{ Γ @ annsΓ ⊫ M : ℕ @ ^(so_Some sn) }} ->
-        {{ Γ @ annsΓ ⊫ succ M : ℕ @ ^(so_Some sn) }} )
+  `( Ru_nat P sn ->
+     {{ Γ @ annsΓ ⊫ M : ℕ @ ^(so_Some sn) }} ->
+     {{ Γ @ annsΓ ⊫ succ M : ℕ @ ^(so_Some sn) }} )
 | wf_exp_rec_ann :
-  `( forall (r : Ru_nat P sn),
-        {{ Γ, ℕ @ annsΓ, ^(so_Some sn) ⊫ A @ so }} ->
-        {{ Γ @ annsΓ ⊫ MZ : A[Id,,zero] @ so' }} ->
-        {{ Γ, ℕ, A @ annsΓ, ^(so_Some sn), so ⊫ MS : A[Wk∘Wk,,succ #1] @ so''  }} ->
-        {{ Γ @ annsΓ ⊫ M : ℕ @ ^(so_Some sn) }} ->
-        {{ Γ @ annsΓ ⊫ rec M return A | zero -> MZ | succ -> MS end : A[Id,,M] @ so }} )
+  `( Ru_nat P sn ->
+     {{ Γ, ℕ @ annsΓ, ^(so_Some sn) ⊫ A @ so }} ->
+     {{ Γ @ annsΓ ⊫ MZ : A[Id,,zero] @ so' }} ->
+     {{ Γ, ℕ, A @ annsΓ, ^(so_Some sn), so ⊫ MS : A[Wk∘Wk,,succ #1] @ so''  }} ->
+     {{ Γ @ annsΓ ⊫ M : ℕ @ ^(so_Some sn) }} ->
+     {{ Γ @ annsΓ ⊫ rec M return A | zero -> MZ | succ -> MS end : A[Id,,M] @ so }} )
 
 (** explicit substitutions *)
 | wf_exp_sub_ann:

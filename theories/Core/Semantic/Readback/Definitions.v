@@ -14,16 +14,15 @@ Inductive read_nf {P : PtsSig} : nat -> domain_nf P -> nf P -> Prop :=
   `( {{ Rtyp a in i ↘ A }} ->
      {{ Rnf ⇓ Sort@s a in i ↘ A }} )
 | read_nf_fn :
-  `( forall r : Ru_pi P s1 s2 s3,
-        (** Normal form of arg type *)
-        {{ Rtyp a in i ↘ A }} ->
-        (** Normal form of eta-expanded body *)
-        {{ $| m & ⇑! a i |↘ m' }} ->
-        {{ ⟦ B ⟧ ρ ↦ ⇑! a i ↘ b }} ->
-        {{ Rtyp b in S i ↘ B' }} ->
-        {{ Rnf ⇓ b m' in S i ↘ M }} ->
-        (** Normal form of the whole function *)
-        {{ Rnf ⇓ (Π r a ρ B) m in i ↘ λ r A B' M }} )
+  `( (** Normal form of arg type *)
+      {{ Rtyp a in i ↘ A }} ->
+      (** Normal form of eta-expanded body *)
+      {{ $| m & ⇑! a i |↘ m' }} ->
+      {{ ⟦ B ⟧ ρ ↦ ⇑! a i ↘ b }} ->
+      {{ Rtyp b in S i ↘ B' }} ->
+      {{ Rnf ⇓ b m' in S i ↘ M }} ->
+      (** Normal form of the whole function *)
+      {{ Rnf ⇓ (Π a ρ B) m in i ↘ λ A B' M }} )
 | read_nf_zero :
   `( {{ Rnf ⇓ ℕ zero in i ↘ zero }} )
 | read_nf_succ :
@@ -62,14 +61,13 @@ with read_typ {P : PtsSig} : nat -> domain P -> nf P -> Prop :=
 | read_typ_univ :
   `( {{ Rtyp Sort@s in i ↘ Sort@s }} )
 | read_typ_pi :
-  `( forall r : Ru_pi P s1 s2 s3,
-        (** Normal form of arg type *)
-        {{ Rtyp a in i ↘ A }} ->
-        (** Normal form of ret type *)
-        {{ ⟦ B ⟧ ρ ↦ ⇑! a i ↘ b }} ->
-        {{ Rtyp b in S i ↘ B' }} ->
-        (** Normal form of the whole function space *)
-        {{ Rtyp Π r a ρ B in i ↘ Π r A B' }})
+  `( (** Normal form of arg type *)
+      {{ Rtyp a in i ↘ A }} ->
+      (** Normal form of ret type *)
+      {{ ⟦ B ⟧ ρ ↦ ⇑! a i ↘ b }} ->
+      {{ Rtyp b in S i ↘ B' }} ->
+      (** Normal form of the whole function space *)
+      {{ Rtyp Π a ρ B in i ↘ Π A B' }})
 | read_typ_nat :
   `( {{ Rtyp ℕ in i ↘ ℕ }} )
 | read_typ_neut :

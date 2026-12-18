@@ -350,12 +350,12 @@ Proof with mautosolve 3.
   - enough {{ Γ ⊢s Id,,N : Γ, A }}; mauto 3.
     econstructor; mauto 2.
     enough {{ Γ ⊢ A[Id] ≈ A }}; mauto 3.
-    symmetry in H4.
+    symmetry in H5.
     mauto 4.
   - enough {{ Γ ⊢s Id,,M : Γ, ℕ }}; mauto 3.
     econstructor; mauto 3.
     enough {{ Γ ⊢ ℕ[Id] ≈ ℕ }}; mauto 3.
-    symmetry in H4.
+    symmetry in H5.
     mauto 4.
 Qed.
 

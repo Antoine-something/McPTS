@@ -128,7 +128,7 @@ Section Per_sort_elem_core_def.
           (forall {n n'} (equiv_n_n' : {{ Dom n ≈ n' ∈ in_rel }}),
               rel_mod_eval (fun R b b' => (s_out = s_elem -> {{ DF b ≈ b' ∈ per_sort_elem_core ↘ R }}) /\ (forall (lt_out_elem : pred_rel pred_P s_out s_elem), {{ DF b ≈ b' ∈ per_sort_elem_rec lt_out_elem ↘ R }})) B d{{{ ρ ↦ n }}} B' d{{{ ρ' ↦ n' }}} (out_rel equiv_n_n')) ->
           (elem_rel <~> fun f f' => forall n n' (equiv_n_n' : {{ Dom n ≈ n' ∈ in_rel }}), rel_mod_app f n f' n' (out_rel equiv_n_n')) ->
-          {{ DF Π r a ρ B ≈ Π r a' ρ' B' ∈ per_sort_elem_core ↘ elem_rel }} }
+          {{ DF Π a ρ B ≈ Π a' ρ' B' ∈ per_sort_elem_core ↘ elem_rel }} }
   | per_sort_elem_core_nat :
     `{ forall (r : Ru_nat P s)
          (sub : st_subtyp s s_elem)
@@ -163,7 +163,7 @@ Section Per_sort_elem_core_def.
           (forall {n n'} (equiv_n_n' : (in_rel n n')),
               rel_mod_eval (fun R b b' => (s_out = s_elem -> {{ DF b ≈ b' ∈ per_sort_elem_core ↘ R }} /\ motive R b b') /\ (forall (lt_out_elem : pred_rel pred_P s_out s_elem), {{ DF b ≈ b' ∈ per_sort_elem_rec lt_out_elem ↘ R }})) B d{{{ ρ ↦ n }}} B' d{{{ ρ' ↦ n' }}} (out_rel equiv_n_n')) ->
           (elem_rel <~> fun f f' => forall n n' (equiv_n_n' : (in_rel n n')), rel_mod_app f n f' n' (out_rel equiv_n_n')) ->
-          motive elem_rel d{{{ Π r a ρ B }}} d{{{ Π r a' ρ' B' }}})
+          motive elem_rel d{{{ Π a ρ B }}} d{{{ Π a' ρ' B' }}})
       (case_nat :
         forall {s} (r : Ru_nat P s)
           (sub : st_subtyp s s_elem)
@@ -267,7 +267,7 @@ Section Per_sort_elem_ind_def.
           (forall {n n'} (equiv_n_n' : {{ Dom n ≈ n' ∈ in_rel }}),
               rel_mod_eval (fun R x y => {{ DF x ≈ y ∈ per_sort_elem pred_P s_out ↘ R }} /\ motive s_out R x y) B d{{{ ρ ↦ n }}} B' d{{{ ρ' ↦ n' }}} (out_rel equiv_n_n')) ->
           (elem_rel <~> fun f f' => forall n n' (equiv_n_n' : {{ Dom n ≈ n' ∈ in_rel }}), rel_mod_app f n f' n' (out_rel equiv_n_n')) ->
-          motive s_elem elem_rel d{{{ Π r a ρ B }}} d{{{ Π r a' ρ' B' }}})
+          motive s_elem elem_rel d{{{ Π a ρ B }}} d{{{ Π a' ρ' B' }}})
       (case_N : forall s s_elem (r : Ru_nat P s) (sub : st_subtyp s s_elem) {elem_rel},
           (elem_rel <~> per_nat) ->
           motive s_elem elem_rel d{{{ ℕ }}} d{{{ ℕ }}})
@@ -312,14 +312,11 @@ Section Per_sort_elem_ind_def.
         (fun _ _ sub _ => case_N _ _ _ sub)
         (fun _ _ _ _ _ _ _ => case_ne _ _ _)
         R a b.
-  (* Next Obligation. *)
-  (*   eapply ord_ax_typ_sub; mauto 2. *)
-  (* Qed. *)
   Next Obligation.
     unfold pointwise_lifting.
     apply r0.
   Qed.
-
+  
   #[derive(equations=no, eliminator=no), tactic="def_simp"]
   Equations per_sort_elem_ind s a b R (H : per_sort_elem pred_P s a b R) : motive s a b R :=
   | s, a, b, R, _ := per_sort_elem_ind' s a b R _.
@@ -378,18 +375,16 @@ Section Per_Subtyp_Def.
     `( Ru_nat P s ->
        {{ SubT ℕ <: ℕ ∈ per_subtyp }} )
   | per_subtyp_pi :
-    `( forall {r : Ru_pi P s1 s2 s3}
-         {sub : st_subtyp s3 s}
-         (in_rel : relation dom) elem_rel elem_rel',
-          {{ DF a ≈ a' ∈ per_sort_elem pred_P s1 ↘ in_rel }} ->
+    `( forall (in_rel : relation dom) elem_rel elem_rel',
+          {{ DF a ≈ a' ∈ per_typ_elem pred_P ↘ in_rel }} ->
           (forall c c' b b',
               {{ Dom c ≈ c' ∈ in_rel }} ->
               {{ ⟦ B ⟧ ρ ↦ c ↘ b }} ->
               {{ ⟦ B' ⟧ ρ' ↦ c' ↘ b' }} ->
               {{ SubT b <: b' ∈ per_subtyp }}) ->
-          {{ DF Π r a ρ B ≈ Π r a ρ B ∈ per_sort_elem pred_P s ↘ elem_rel }} ->
-          {{ DF Π r a' ρ' B' ≈ Π r a' ρ' B' ∈ per_sort_elem pred_P s ↘ elem_rel' }} ->
-          {{ SubT Π r a ρ B <: Π r a' ρ' B' ∈ per_subtyp }} )
+          {{ DF Π a ρ B ≈ Π a ρ B ∈ per_typ_elem pred_P ↘ elem_rel }} ->
+          {{ DF Π a' ρ' B' ≈ Π a' ρ' B' ∈ per_typ_elem pred_P ↘ elem_rel' }} ->
+          {{ SubT Π a ρ B <: Π a' ρ' B' ∈ per_subtyp }} )
   | per_subtyp_neut :
     `( {{ Dom e ≈ e' ∈ per_bot }} ->
        {{ SubT ⇑ a e <: ⇑ a' e' ∈ per_subtyp }} ).

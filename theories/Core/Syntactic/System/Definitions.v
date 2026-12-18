@@ -1,3 +1,4 @@
+
 From Stdlib Require Import List Classes.RelationClasses Setoid Morphisms String.
 
 From McPTS Require Import PtsSignature LibTactics Base.
@@ -68,23 +69,23 @@ with wf_exp {P : PtsSig} : ctx P -> typ P -> exp P -> Prop :=
 
 (** Functions *)
 | wf_exp_pi :
-  `( forall (r : Ru_pi P s1 s2 s3),
-      {{ Γ ⊢ A : Sort@s1 }} ->
-      {{ Γ, A ⊢ B : Sort@s2 }} ->
-      {{ Γ ⊢ Π r A B : Sort@s3 }} )
+  `( Ru_pi P s1 s2 s3 ->
+     {{ Γ ⊢ A : Sort@s1 }} ->
+     {{ Γ, A ⊢ B : Sort@s2 }} ->
+     {{ Γ ⊢ Π A B : Sort@s3 }} )
 | wf_exp_fn :
-  `( forall (r : Ru_pi P s1 s2 s3),
-        {{ Γ ⊢ A : Sort@s1 }} ->
-        {{ Γ, A ⊢ B : Sort@s2 }} ->
-        {{ Γ, A ⊢ M : B }} ->
-        {{ Γ ⊢ λ r A B M : Π r A B }} )
+  `( Ru_pi P s1 s2 s3 ->
+     {{ Γ ⊢ A : Sort@s1 }} ->
+     {{ Γ, A ⊢ B : Sort@s2 }} ->
+     {{ Γ, A ⊢ M : B }} ->
+     {{ Γ ⊢ λ A B M : Π A B }} )
 | wf_exp_app :
-  `( forall (r : Ru_pi P s1 s2 s3),
-        {{ Γ ⊢ A : Sort@s1 }} ->
-        {{ Γ, A ⊢ B : Sort@s2 }} ->
-        {{ Γ ⊢ M : Π r A B }} ->
-        {{ Γ ⊢ N : A }} ->
-        {{ Γ ⊢ M N : B[Id,,N] }} )
+  `( Ru_pi P s1 s2 s3 ->
+     {{ Γ ⊢ A : Sort@s1 }} ->
+     {{ Γ, A ⊢ B : Sort@s2 }} ->
+     {{ Γ ⊢ M : Π A B }} ->
+     {{ Γ ⊢ N : A }} ->
+     {{ Γ ⊢ M N : B[Id,,N] }} )
 
 (** Variables *)
 | wf_exp_vlookup :
@@ -94,24 +95,24 @@ with wf_exp {P : PtsSig} : ctx P -> typ P -> exp P -> Prop :=
   
 (** Naturals **)
 | wf_exp_nat :
-  `( forall (r : Ru_nat P s),
-        {{ ⊢ Γ }} ->
-        {{ Γ ⊢ ℕ: Sort@s }} )
+  `( Ru_nat P s ->
+     {{ ⊢ Γ }} ->
+     {{ Γ ⊢ ℕ: Sort@s }} )
 | wf_exp_zero :
-  `(forall (r : Ru_nat P s),
-        {{ ⊢ Γ }} ->
-        {{ Γ ⊢ zero : ℕ}} )
+  `( Ru_nat P s ->
+     {{ ⊢ Γ }} ->
+     {{ Γ ⊢ zero : ℕ}} )
 | wf_exp_succ :
-  `( forall (r : Ru_nat P s),
-        {{ Γ ⊢ M : ℕ}} ->
-        {{ Γ ⊢ succ M : ℕ}} )
+  `( Ru_nat P s ->
+     {{ Γ ⊢ M : ℕ}} ->
+     {{ Γ ⊢ succ M : ℕ}} )
 | wf_exp_natrec :
-  `( forall (r : Ru_nat P s),
-        {{ Γ, ℕ ⊢ A }} ->
-        {{ Γ ⊢ MZ : A[Id,,zero] }} ->
-        {{ Γ, ℕ, A ⊢ MS : A[Wk∘Wk,,succ #1] }} ->
-        {{ Γ ⊢ M : ℕ}} ->
-        {{ Γ ⊢ rec M return A | zero -> MZ | succ -> MS end : A[Id,,M] }} )
+  `( Ru_nat P s ->
+     {{ Γ, ℕ ⊢ A }} ->
+     {{ Γ ⊢ MZ : A[Id,,zero] }} ->
+     {{ Γ, ℕ, A ⊢ MS : A[Wk∘Wk,,succ #1] }} ->
+     {{ Γ ⊢ M : ℕ}} ->
+     {{ Γ ⊢ rec M return A | zero -> MZ | succ -> MS end : A[Id,,M] }} )
 
 | wf_exp_sub :
   `( {{ Γ ⊢s σ : Γ' }} ->
@@ -137,109 +138,109 @@ with wf_exp_eq {P : PtsSig} : ctx P -> typ P -> exp P -> exp P -> Prop :=
      {{ Γ ⊢ Sort@s1[σ] ≈ Sort@s1 : Sort@s2 }} )
 
 | wf_exp_eq_pi_sub :
-  `( forall (r : Ru_pi P s1 s2 s3),
-        {{ Γ ⊢s σ : Γ' }} ->
-        {{ Γ' ⊢ A : Sort@s1 }} ->
-        {{ Γ', A ⊢ B : Sort@s2 }} ->
-        {{ Γ ⊢ (Π r A B)[σ] ≈ Π r A[σ] B[q σ] : Sort@s3 }} )
+  `( Ru_pi P s1 s2 s3 ->
+     {{ Γ ⊢s σ : Γ' }} ->
+     {{ Γ' ⊢ A : Sort@s1 }} ->
+     {{ Γ', A ⊢ B : Sort@s2 }} ->
+     {{ Γ ⊢ (Π A B)[σ] ≈ Π A[σ] B[q σ] : Sort@s3 }} )
 | wf_exp_eq_pi_cong :
-  `( forall (r : Ru_pi P s1 s2 s3),
-        {{ Γ ⊢ A : Sort@s1 }} ->
-        {{ Γ ⊢ A ≈ A' : Sort@s1 }} ->
-        {{ Γ, A ⊢ B ≈ B' : Sort@s2 }} ->
-        {{ Γ ⊢ Π r A B ≈ Π r A' B' : Sort@s3 }} )
+  `( Ru_pi P s1 s2 s3 ->
+     {{ Γ ⊢ A : Sort@s1 }} ->
+     {{ Γ ⊢ A ≈ A' : Sort@s1 }} ->
+     {{ Γ, A ⊢ B ≈ B' : Sort@s2 }} ->
+     {{ Γ ⊢ Π A B ≈ Π A' B' : Sort@s3 }} )
 | wf_exp_eq_fn_cong :
-  `( forall (r : Ru_pi P s1 s2 s3),
-        {{ Γ ⊢ A : Sort@s1 }} ->
-        {{ Γ ⊢ A ≈ A' : Sort@s1 }} ->
-        {{ Γ, A ⊢ B : Sort@s2 }} ->
-        {{ Γ, A ⊢ B ≈ B' : Sort@s2 }} ->
-        {{ Γ, A ⊢ M ≈ M' : B }} ->
-        {{ Γ ⊢ λ r A B M ≈ λ r A' B' M' : Π r A B }} )
+  `( Ru_pi P s1 s2 s3 ->
+     {{ Γ ⊢ A : Sort@s1 }} ->
+     {{ Γ ⊢ A ≈ A' : Sort@s1 }} ->
+     {{ Γ, A ⊢ B : Sort@s2 }} ->
+     {{ Γ, A ⊢ B ≈ B' : Sort@s2 }} ->
+     {{ Γ, A ⊢ M ≈ M' : B }} ->
+     {{ Γ ⊢ λ A B M ≈ λ A' B' M' : Π A B }} )
 | wf_exp_eq_fn_sub :
-  `( forall (r : Ru_pi P s1 s2 s3),
-        {{ Γ ⊢s σ : Γ' }} ->
-        {{ Γ' ⊢ A : Sort@s1 }} ->
-        {{ Γ', A ⊢ B : Sort@s2 }} ->
-        {{ Γ', A ⊢ M : B }} ->
-        {{ Γ ⊢ (λ r A B M)[σ] ≈ λ r A[σ] B[q σ] M[q σ] : (Π r A B)[σ] }} )
+  `( Ru_pi P s1 s2 s3 ->
+     {{ Γ ⊢s σ : Γ' }} ->
+     {{ Γ' ⊢ A : Sort@s1 }} ->
+     {{ Γ', A ⊢ B : Sort@s2 }} ->
+     {{ Γ', A ⊢ M : B }} ->
+     {{ Γ ⊢ (λ A B M)[σ] ≈ λ A[σ] B[q σ] M[q σ] : (Π A B)[σ] }} )
 | wf_exp_eq_app_cong :
-  `( forall (r : Ru_pi P s1 s2 s3),
-        {{ Γ ⊢ A : Sort@s1 }} ->
-        {{ Γ, A ⊢ B : Sort@s2 }} ->
-        {{ Γ ⊢ M ≈ M' : Π r A B }} ->
-        {{ Γ ⊢ N ≈ N' : A }} ->
-        {{ Γ ⊢ M N ≈ M' N' : B[Id,,N] }} )
+  `( Ru_pi P s1 s2 s3 ->
+     {{ Γ ⊢ A : Sort@s1 }} ->
+     {{ Γ, A ⊢ B : Sort@s2 }} ->
+     {{ Γ ⊢ M ≈ M' : Π A B }} ->
+     {{ Γ ⊢ N ≈ N' : A }} ->
+     {{ Γ ⊢ M N ≈ M' N' : B[Id,,N] }} )
 | wf_exp_eq_app_sub :
-  `( forall (r : Ru_pi P s1 s2 s3),
-        {{ Γ ⊢s σ : Γ' }} ->
-        {{ Γ' ⊢ A : Sort@s1 }} ->
-        {{ Γ', A ⊢ B : Sort@s2 }} ->
-        {{ Γ' ⊢ M : Π r A B }} ->
-        {{ Γ' ⊢ N : A }} ->
-        {{ Γ ⊢ (M N)[σ] ≈ M[σ] N[σ] : B[σ,,N[σ]] }} )
+  `( Ru_pi P s1 s2 s3 ->
+     {{ Γ ⊢s σ : Γ' }} ->
+     {{ Γ' ⊢ A : Sort@s1 }} ->
+     {{ Γ', A ⊢ B : Sort@s2 }} ->
+     {{ Γ' ⊢ M : Π A B }} ->
+     {{ Γ' ⊢ N : A }} ->
+     {{ Γ ⊢ (M N)[σ] ≈ M[σ] N[σ] : B[σ,,N[σ]] }} )
 | wf_exp_eq_pi_beta :
-  `( forall (r : Ru_pi P s1 s2 s3),
-        {{ Γ ⊢ A : Sort@s1 }} ->
-        {{ Γ, A ⊢ B : Sort@s2 }} ->
-        {{ Γ, A ⊢ M : B }} ->
-        {{ Γ ⊢ N : A }} ->
-        {{ Γ ⊢ (λ r A B M) N ≈ M[Id,,N] : B[Id,,N] }} )
+  `( Ru_pi P s1 s2 s3 ->
+     {{ Γ ⊢ A : Sort@s1 }} ->
+     {{ Γ, A ⊢ B : Sort@s2 }} ->
+     {{ Γ, A ⊢ M : B }} ->
+     {{ Γ ⊢ N : A }} ->
+     {{ Γ ⊢ (λ A B M) N ≈ M[Id,,N] : B[Id,,N] }} )
 | wf_exp_eq_pi_eta :
-  `( forall (r : Ru_pi P s1 s2 s3),
-        {{ Γ ⊢ A : Sort@s1 }} ->
-        {{ Γ, A ⊢ B : Sort@s2 }} ->
-        {{ Γ ⊢ M : Π r A B }} ->
-        {{ Γ ⊢ M ≈ λ r A B (M[Wk] #0) : Π r A B }} )
+  `( Ru_pi P s1 s2 s3 ->
+     {{ Γ ⊢ A : Sort@s1 }} ->
+     {{ Γ, A ⊢ B : Sort@s2 }} ->
+     {{ Γ ⊢ M : Π A B }} ->
+     {{ Γ ⊢ M ≈ λ A B (M[Wk] #0) : Π A B }} )
 
 (** Naturals **)
 | wf_exp_eq_nat_sub :
-  `( forall (r : Ru_nat P s),
-        {{ Γ ⊢s σ : Γ' }} ->
-        {{ Γ ⊢ (ℕ)[σ] ≈ ℕ : Sort@s }} )
+  `( Ru_nat P s ->
+     {{ Γ ⊢s σ : Γ' }} ->
+     {{ Γ ⊢ (ℕ)[σ] ≈ ℕ : Sort@s }} )
 | wf_exp_eq_zero_sub :
-  `( forall (r : Ru_nat P s),
-        {{ Γ ⊢s σ : Γ' }} ->
-        {{ Γ ⊢ zero[σ] ≈ zero : ℕ}} )
+  `( Ru_nat P s ->
+     {{ Γ ⊢s σ : Γ' }} ->
+     {{ Γ ⊢ zero[σ] ≈ zero : ℕ}} )
 | wf_exp_eq_succ_sub :
-  `( forall (r : Ru_nat P s),
-        {{ Γ ⊢s σ : Γ' }} ->
-        {{ Γ' ⊢ M : ℕ}} ->
-        {{ Γ ⊢ (succ M)[σ] ≈ succ (M[σ]) : ℕ}} )
+  `( Ru_nat P s ->
+     {{ Γ ⊢s σ : Γ' }} ->
+     {{ Γ' ⊢ M : ℕ}} ->
+     {{ Γ ⊢ (succ M)[σ] ≈ succ (M[σ]) : ℕ}} )
 | wf_exp_eq_succ_cong :
-  `( forall (r : Ru_nat P s),
-        {{ Γ ⊢ M ≈ M' : ℕ}} ->
-        {{ Γ ⊢ succ M ≈ succ M' : ℕ}} )
+  `( Ru_nat P s ->
+     {{ Γ ⊢ M ≈ M' : ℕ}} ->
+     {{ Γ ⊢ succ M ≈ succ M' : ℕ}} )
 | wf_exp_eq_natrec_cong :
-  `( forall (r : Ru_nat P s),
-        {{ Γ, ℕ ⊢ A }} ->
-        {{ Γ, ℕ ⊢ A' }} ->
-        {{ Γ, ℕ ⊢ A ≈ A' }} ->
-        {{ Γ ⊢ MZ ≈ MZ' : A[Id,,zero] }} ->
-        {{ Γ, ℕ, A ⊢ MS ≈ MS' : A[Wk∘Wk,,succ #1] }} ->
-        {{ Γ ⊢ M ≈ M' : ℕ}} ->
-        {{ Γ ⊢ rec M return A | zero -> MZ | succ -> MS end ≈ rec M' return A' | zero -> MZ' | succ -> MS' end : A[Id,,M] }} )
+  `( Ru_nat P s ->
+     {{ Γ, ℕ ⊢ A }} ->
+     {{ Γ, ℕ ⊢ A' }} ->
+     {{ Γ, ℕ ⊢ A ≈ A' }} ->
+     {{ Γ ⊢ MZ ≈ MZ' : A[Id,,zero] }} ->
+     {{ Γ, ℕ, A ⊢ MS ≈ MS' : A[Wk∘Wk,,succ #1] }} ->
+     {{ Γ ⊢ M ≈ M' : ℕ}} ->
+     {{ Γ ⊢ rec M return A | zero -> MZ | succ -> MS end ≈ rec M' return A' | zero -> MZ' | succ -> MS' end : A[Id,,M] }} )
 | wf_exp_eq_natrec_sub :
-  `( forall (r : Ru_nat P s),
-        {{ Γ ⊢s σ : Γ' }} ->
-        {{ Γ', ℕ ⊢ A }} ->
-        {{ Γ' ⊢ MZ : A[Id,,zero] }} ->
-        {{ Γ', ℕ, A ⊢ MS : A[Wk∘Wk,,succ #1] }} ->
-        {{ Γ' ⊢ M : ℕ}} ->
-        {{ Γ ⊢ rec M return A | zero -> MZ | succ -> MS end[σ] ≈ rec M[σ] return A[q σ] | zero -> MZ[σ] | succ -> MS[q (q σ)] end : A[σ,,M[σ]] }} )
+  `( Ru_nat P s ->
+     {{ Γ ⊢s σ : Γ' }} ->
+     {{ Γ', ℕ ⊢ A }} ->
+     {{ Γ' ⊢ MZ : A[Id,,zero] }} ->
+     {{ Γ', ℕ, A ⊢ MS : A[Wk∘Wk,,succ #1] }} ->
+     {{ Γ' ⊢ M : ℕ}} ->
+     {{ Γ ⊢ rec M return A | zero -> MZ | succ -> MS end[σ] ≈ rec M[σ] return A[q σ] | zero -> MZ[σ] | succ -> MS[q (q σ)] end : A[σ,,M[σ]] }} )
 | wf_exp_eq_nat_beta_zero :
-  `( forall (r : Ru_nat P s),
-        {{ Γ, ℕ ⊢ A }} ->
-        {{ Γ ⊢ MZ : A[Id,,zero] }} ->
-        {{ Γ, ℕ, A ⊢ MS : A[Wk∘Wk,,succ #1] }} ->
-        {{ Γ ⊢ rec zero return A | zero -> MZ | succ -> MS end ≈ MZ : A[Id,,zero] }} )
+  `( Ru_nat P s ->
+     {{ Γ, ℕ ⊢ A }} ->
+     {{ Γ ⊢ MZ : A[Id,,zero] }} ->
+     {{ Γ, ℕ, A ⊢ MS : A[Wk∘Wk,,succ #1] }} ->
+     {{ Γ ⊢ rec zero return A | zero -> MZ | succ -> MS end ≈ MZ : A[Id,,zero] }} )
 | wf_exp_eq_nat_beta_succ :
-  `( forall (r : Ru_nat P s),
-        {{ Γ, ℕ ⊢ A }} ->
-        {{ Γ ⊢ MZ : A[Id,,zero] }} ->
-        {{ Γ, ℕ, A ⊢ MS : A[Wk∘Wk,,succ #1] }} ->
-        {{ Γ ⊢ M : ℕ}} ->
-        {{ Γ ⊢ rec succ M return A | zero -> MZ | succ -> MS end ≈ MS[Id,,M,,rec M return A | zero -> MZ | succ -> MS end] : A[Id,,succ M] }} )
+  `( Ru_nat P s ->
+     {{ Γ, ℕ ⊢ A }} ->
+     {{ Γ ⊢ MZ : A[Id,,zero] }} ->
+     {{ Γ, ℕ, A ⊢ MS : A[Wk∘Wk,,succ #1] }} ->
+     {{ Γ ⊢ M : ℕ}} ->
+     {{ Γ ⊢ rec succ M return A | zero -> MZ | succ -> MS end ≈ MS[Id,,M,,rec M return A | zero -> MZ | succ -> MS end] : A[Id,,succ M] }} )
 
 (** Local variables *)
 | wf_exp_eq_var :
@@ -348,14 +349,14 @@ with wf_typ_subtyp {P : PtsSig} : ctx P -> typ P -> typ P -> Prop :=
      {{ ⊢ Γ }} ->
      {{ Γ ⊢ Sort@s1 ⊆ Sort@s2 }} )   
 | wf_typ_subtyp_pi :
-  `( forall {r : Ru_pi P s1 s2 s3},
-        {{ Γ ⊢ A : Sort@s1 }} ->
-        {{ Γ ⊢ A' : Sort@s1 }} ->
-        {{ Γ ⊢ A ≈ A' : Sort@s1 }} ->
-        {{ Γ, A ⊢ B : Sort@s2 }} ->
-        {{ Γ, A' ⊢ B' : Sort@s2 }} ->
-        {{ Γ, A' ⊢ B ⊆ B' }} ->
-        {{ Γ ⊢ Π r A B ⊆ Π r A' B' }} )
+  `( Ru_pi P s1 s2 s3 ->
+     {{ Γ ⊢ A : Sort@s1 }} ->
+     {{ Γ ⊢ A' : Sort@s1 }} ->
+     {{ Γ ⊢ A ≈ A' : Sort@s1 }} ->
+     {{ Γ, A ⊢ B : Sort@s2 }} ->
+     {{ Γ, A' ⊢ B' : Sort@s2 }} ->
+     {{ Γ, A' ⊢ B ⊆ B' }} ->
+     {{ Γ ⊢ Π A B ⊆ Π A' B' }} )
 where "Γ ⊢ A ⊆ A'" := (wf_typ_subtyp Γ A A') (in custom judg) : type_scope
 
 (** Well-formedness for substitutions *)                                                              

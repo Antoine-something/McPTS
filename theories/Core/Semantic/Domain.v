@@ -8,8 +8,8 @@ Reserved Notation "'env'".
 
 Inductive domain (P : PtsSig) : Set :=
 | d_sort : P -> domain P
-| d_pi : forall (s1 s2 s3 : P), Ru_pi P s1 s2 s3 -> domain P -> env P -> exp P -> domain P
-| d_fn : forall (s1 s2 s3 : P), Ru_pi P s1 s2 s3 -> env P -> exp P -> domain P
+| d_pi : domain P -> env P -> exp P -> domain P
+| d_fn : env P -> exp P -> domain P
 | d_nat : domain P
 | d_zero : domain P
 | d_succ : domain P -> domain P
@@ -29,8 +29,8 @@ where "'env'" := (fun P => (list (domain P))).
 
 (* Make the signature implicit to all constructors *)
 Arguments d_sort {_}.
-Arguments d_pi {_ _ _ _}.
-Arguments d_fn {_ _ _ _}.
+Arguments d_pi {_}.
+Arguments d_fn {_}.
 Arguments d_nat {_}.
 Arguments d_zero {_}.
 Arguments d_succ {_}.
@@ -68,8 +68,8 @@ Module Domain_Notations.
   Notation "'^' x" := x (in custom domain at level 0, x constr at level 0) : mcpts_scope.
   Notation "x" := x (in custom domain at level 0, x ident) : mcpts_scope.
   Notation "'Sort' @ s" := (d_sort s) (in custom domain at level 0, s constr at level 0) : mcpts_scope.
-  Notation "'Π' r a ρ B" := (d_pi r a ρ B) (in custom domain at level 0, r constr at level 0, a custom domain at level 30, ρ custom domain at level 0, B custom exp at level 30) : mcpts_scope.
-  Notation "'λ' r ρ M" := (d_fn r ρ M) (in custom domain at level 0, r constr at level 0, ρ custom domain at level 30, M custom exp at level 30) : mcpts_scope.
+  Notation "'Π' a ρ B" := (d_pi a ρ B) (in custom domain at level 0, a custom domain at level 30, ρ custom domain at level 0, B custom exp at level 30) : mcpts_scope.
+  Notation "'λ' ρ M" := (d_fn ρ M) (in custom domain at level 0, ρ custom domain at level 30, M custom exp at level 30) : mcpts_scope.
   Notation "f x .. y" := (d_app .. (d_app f x) .. y) (in custom domain at level 40, f custom domain, x custom domain at next level, y custom domain at next level) : mcpts_scope.
   Notation "'ℕ'" := d_nat (in custom domain) : mcpts_scope.
   Notation "'zero'" := d_zero (in custom domain at level 0) : mcpts_scope.

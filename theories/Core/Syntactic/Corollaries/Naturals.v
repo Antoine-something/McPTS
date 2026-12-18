@@ -5,53 +5,64 @@ From McPTS.Core.Syntactic.Corollaries Require Import Substitutions TermStructure
 Import Syntax_Notations.
 
 (** ** Lemmas about well-formedness *)
-Lemma wf_exp_nat_sub_lhs {P} : forall {Γ Γ' σ s} {r : Ru_nat P s},
+Lemma wf_exp_nat_sub_lhs {P} : forall {Γ Γ' σ s},
+    Ru_nat P s ->
     {{ Γ ⊢s σ : Γ' }} ->
     {{ Γ ⊢ ℕ[σ] : Sort@s }}.
 Proof.
   intros; gen_presups; mauto 3.
 Qed.
+
 #[export]
 Hint Resolve wf_exp_nat_sub_lhs : mcpts.
 
-Lemma wf_exp_zero_sub_lhs {P} : forall {Γ : ctx P} {Γ' σ s} {r : Ru_nat P s},
+Lemma wf_exp_zero_sub_lhs {P} : forall {Γ : ctx P} {Γ' σ s},
+    Ru_nat P s ->
     {{ Γ ⊢s σ : Γ' }} ->
     {{ Γ ⊢ zero[σ] : ℕ }}.
 Proof.
   intros; gen_presups; mauto 3.
 Qed.
+
 #[export]
 Hint Resolve wf_exp_zero_sub_lhs : mcpts.
 
-Lemma wf_exp_succ_sub_lhs {P} : forall {Γ : ctx P} {Γ' σ M s} {r : Ru_nat P s},
+Lemma wf_exp_succ_sub_lhs {P} : forall {Γ : ctx P} {Γ' σ M},
     {{ Γ ⊢s σ : Γ' }} ->
     {{ Γ' ⊢ M : ℕ }} ->
     {{ Γ ⊢ (succ M)[σ] : ℕ }}.
 Proof.
-  intros; gen_presups; mauto 3.
+  intros; gen_presups.
+  pose proof wf_typ_nat_inversion HAwf as [s];
+    mauto 3.
 Qed.
+
 #[export]
 Hint Resolve wf_exp_succ_sub_lhs : mpts.
 
-Lemma wf_exp_succ_sub_rhs {P} : forall {Γ : ctx P} {Γ' σ M s} {r : Ru_nat P s},
+Lemma wf_exp_succ_sub_rhs {P} : forall {Γ : ctx P} {Γ' σ M},
     {{ Γ ⊢s σ : Γ' }} ->
     {{ Γ' ⊢ M : ℕ }} ->
     {{ Γ ⊢ succ (M[σ]) : ℕ }}.
 Proof.
-  intros; gen_presups; mauto 3.
+  intros; gen_presups.
+  pose proof wf_typ_nat_inversion HAwf as [s];
+    mauto 3.
 Qed.
+
 #[export]
 Hint Resolve wf_exp_succ_sub_rhs : mcpts.
 
 
 (** ** Lemmas for substitutions involving naturals *)
-Lemma wf_typ_eq_natrec_cong_rhs_typ {P} : forall {Γ : ctx P} {M M' A A' s} {r : Ru_nat P s},
+Lemma wf_typ_eq_natrec_cong_rhs_typ {P} : forall {Γ : ctx P} {M M' A A'},
     {{ Γ, ℕ ⊢ A ≈ A' }} ->
     {{ Γ ⊢ M ≈ M' : ℕ }} ->
     {{ Γ ⊢ A[Id,,M] ≈ A'[Id,,M'] }}.
 Proof.
   intros.
   gen_presups.
+  pose proof wf_typ_nat_inversion HA as [s].
   assert {{ Γ ⊢ ℕ[Id] ≈ ℕ : Sort@s }} by mauto 3.
   assert {{ Γ ⊢ M ≈ M' : ℕ[Id] }} by mauto 3.
   assert {{ Γ ⊢s Id,,M ≈ Id,,M' : Γ, ℕ }} by mauto 3.
@@ -87,7 +98,7 @@ Lemma wf_sub_eq_compose_id_zero_sigma_sigma_zero {P} : forall {Γ : ctx P} {Γ' 
     {{ Γ' ⊢s (Id,,zero)∘σ ≈ σ,,zero : Γ, ℕ }}.
 Proof.
   intros * Hσ Hℕ.
-  pose proof wf_typ_nat_inversion Hℕ as [s [r Htriv]]; clear Htriv.
+  pose proof wf_typ_nat_inversion Hℕ as [s].
   assert {{ Γ' ⊢s Id∘σ ≈ σ : Γ }} by mauto 3.
   assert {{ Γ' ⊢ zero[σ] ≈ zero : ℕ }} by mauto 3.
   gen_presups.
@@ -104,7 +115,7 @@ Lemma wf_sub_eq_extend_id_zero_compose_sigma {P} : forall {Γ : ctx P} {Γ' σ},
     {{ Γ' ⊢s (Id,,zero)∘σ ≈ σ,,zero : Γ, ℕ }}.
 Proof.
   intros * Hσ Hℕ.
-  pose proof wf_typ_nat_inversion Hℕ as [s [r Htriv]]; clear Htriv.
+  pose proof wf_typ_nat_inversion Hℕ as [s].
   assert {{ Γ ⊢ zero : ℕ }} by mauto 3.
   transitivity {{{ σ,,zero[σ] }}}; mauto 3.
   assert {{ Γ' ⊢ zero[σ] ≈ zero : ℕ }} by mauto 3.
@@ -123,7 +134,7 @@ Lemma wf_typ_eq_nat_beta_succ_rhs_typ_gen_of_sort {P} : forall {Γ : ctx P} {Γ'
 Proof.
   intros.
   gen_presup H1.
-  pose proof wf_typ_nat_inversion HAwf as [sn [r Htriv]]; clear Htriv.
+  pose proof wf_typ_nat_inversion HAwf as [sn].
   assert {{ ⊢ Γ' }} by mauto 3.
   assert {{ Γ', ℕ ⊢s Wk : Γ' }} by mauto 3.
   assert {{ Γ', ℕ, A ⊢s Wk : Γ', ℕ }} by mauto 4.
@@ -235,7 +246,6 @@ Qed.
 Hint Resolve wf_typ_eq_nat_beta_succ_rhs_typ_gen : mcpts.
 
 
-
 Lemma wf_typ_eq_q_sigma_then_weak_weak_extend_succ_var_1 {P} : forall {Γ : ctx P} {Γ' σ A s} {r : Ru_nat P s},
     {{ Γ' ⊢s σ : Γ }} ->
     {{ Γ, ℕ ⊢ A }} ->
@@ -266,7 +276,7 @@ Lemma wf_exp_eq_natrec_beta_zero_cong {P} : forall {Γ : ctx P} {A M MZ MS},
 Proof.
   intros.
   gen_presups.
-  pose proof wf_typ_nat_inversion HA as [s [r Htriv]]; clear Htriv.
+  pose proof wf_typ_nat_inversion HA as [s].
   assert {{ Γ ⊢ rec M return A | zero -> MZ | succ -> MS end ≈  rec zero return A | zero -> MZ | succ -> MS end : A[Id,,M] }} as -> by (eapply wf_exp_eq_natrec_cong; mauto 3).
   assert {{ Γ ⊢s Id,,M ≈ Id,,zero : Γ, ℕ }} as -> by mauto 3.
   mauto 2.
@@ -285,7 +295,7 @@ Lemma wf_exp_eq_natrec_beta_zero_cong_under_sub {P} : forall {Γ : ctx P} {Γ' A
 Proof.
   intros.
   gen_presups.
-  pose proof wf_typ_nat_inversion HA as [s [r Htriv]]; clear Htriv.
+  pose proof wf_typ_nat_inversion HA as [s].
   assert {{ Γ' ⊢ ℕ[σ] ≈ ℕ }} by mauto 3.
   assert {{ Γ' ⊢s (q σ)∘(Id,,M) ≈ σ,,M : Γ, ℕ }} by mauto 4.
   assert {{ Γ' ⊢ A[σ,,M] ≈ A[q σ][Id,,M] }} as -> by mauto 4.
@@ -333,7 +343,7 @@ Lemma wf_exp_eq_natrec_beta_succ_cong {P} : forall {Γ : ctx P} {A M M' MZ MS},
 Proof.
   intros.
   gen_presups.
-  pose proof wf_typ_nat_inversion HA as [s [r Htriv]]; clear Htriv.
+  pose proof wf_typ_nat_inversion HA as [s].
   pose proof wf_exp_succ_inversion HN as [].
   assert {{ Γ ⊢ rec M return A | zero -> MZ | succ -> MS end ≈  rec succ M' return A | zero -> MZ | succ -> MS end : A[Id,,M] }} as -> by (eapply wf_exp_eq_natrec_cong; mauto 3).
   assert {{ Γ ⊢s Id,,M ≈ Id,,succ M' : Γ, ℕ }} as -> by mauto 3.
@@ -353,7 +363,7 @@ Lemma wf_exp_eq_natrec_beta_succ_cong_under_sub {P} : forall {Γ : ctx P} {Γ' A
 Proof.
   intros.
   gen_presups.
-  pose proof wf_typ_nat_inversion HA as [s [r Htriv]]; clear Htriv.
+  pose proof wf_typ_nat_inversion HA as [s].
   pose proof wf_exp_succ_inversion HN as [].
 
   assert {{ Γ' ⊢s (q σ)∘(Id,,M) ≈ σ,,M : Γ, ℕ }} as <- by mauto 4.

@@ -153,10 +153,11 @@ Remove Hints wf_typ_eq_sub_sort : mcpts.
 
 
 (** ** Rules for functions *)
-Corollary wf_exp_pi' {P : PtsSig} : forall {Γ A B s1 s2 s3} {r : Ru_pi P s1 s2 s3},
+Corollary wf_exp_pi' {P : PtsSig} : forall {Γ A B s1 s2 s3},
+    Ru_pi P s1 s2 s3 ->
     {{ Γ ⊢ A : Sort@s1 }} ->
     {{ Γ, A ⊢ B : Sort@s2 }} ->
-    {{ Γ ⊢ Π r A B : Sort@s3 }}.
+    {{ Γ ⊢ Π A B : Sort@s3 }}.
 Proof. impl_opt_constructor. Qed.
 
 #[export]
@@ -164,11 +165,12 @@ Hint Resolve wf_exp_pi' : mcpts.
 #[export]
 Remove Hints wf_exp_pi : mcpts.
 
-Corollary wf_exp_fn' {P : PtsSig} : forall {Γ A M B s1 s2 s3} {r : Ru_pi P s1 s2 s3},
+Corollary wf_exp_fn' {P : PtsSig} : forall {Γ A M B s1 s2 s3},
+    Ru_pi P s1 s2 s3 ->
     {{ Γ ⊢ A : Sort@s1 }} ->
     {{ Γ, A ⊢ M : B }} ->
     {{ Γ, A ⊢ B : Sort@s2 }} ->
-    {{ Γ ⊢ λ r A B M : Π r A B }}.
+    {{ Γ ⊢ λ A B M : Π A B }}.
 Proof. impl_opt_constructor. Qed.
 
 #[export]
@@ -176,16 +178,15 @@ Hint Resolve wf_exp_fn' : mcpts.
 #[export]
 Remove Hints wf_exp_fn : mcpts.
 
-Corollary wf_exp_app' {P : PtsSig} : forall {Γ M N A B s1 s2 s3} {r : Ru_pi P s1 s2 s3},
-    {{ Γ ⊢ M : Π r A B }} ->
+Corollary wf_exp_app' {P : PtsSig} : forall {Γ : ctx P} {M N A B},
+    {{ Γ ⊢ M : Π A B }} ->
     {{ Γ ⊢ N : A }} ->
     {{ Γ ⊢ M N : B[Id,,N] }}.
 Proof.
   intros.
   gen_presups.
-  inversion_clear HAwf0.
-  assert ({{ Γ ⊢ A : Sort@s1 }} /\ {{ Γ, A ⊢ B : Sort@s2 }} /\ {{ Γ ⊢ Sort@s3 ⊆ Sort@s }}) as [] by (eapply wf_exp_pi_inversion; mauto 2).
-  destruct_conjs.
+  pose proof wf_typ_pi_inversion HAwf0.
+  deex; destruct_conjs.
   econstructor; mauto 2.
 Qed.
 
@@ -194,11 +195,11 @@ Hint Resolve wf_exp_app' : mcpts.
 #[export]
 Remove Hints wf_exp_app : mcpts.
 
-
-Corollary wf_exp_eq_pi_cong' {P} : forall {Γ A A' s1 s2 s3 B B'} {r : Ru_pi P s1 s2 s3},
+Corollary wf_exp_eq_pi_cong' {P} : forall {Γ A A' s1 s2 s3 B B'},
+    Ru_pi P s1 s2 s3 ->
     {{ Γ ⊢ A ≈ A' : Sort@s1 }} ->
     {{ Γ, A ⊢ B ≈ B' : Sort@s2 }} ->
-    {{ Γ ⊢ Π r A B ≈ Π r A' B' : Sort@s3 }}.
+    {{ Γ ⊢ Π A B ≈ Π A' B' : Sort@s3 }}.
 Proof. impl_opt_constructor. Qed.
 
 #[export]
@@ -206,11 +207,12 @@ Hint Resolve wf_exp_eq_pi_cong' : mcpts.
 #[export]
 Remove Hints wf_exp_eq_pi_cong : mcpts.
 
-Corollary wf_exp_eq_fn_cong' {P : PtsSig} : forall {Γ A A' s1 s2 s3 B B' M M'} {r : Ru_pi P s1 s2 s3},
+Corollary wf_exp_eq_fn_cong' {P : PtsSig} : forall {Γ A A' s1 s2 s3 B B' M M'},
+    Ru_pi P s1 s2 s3 ->
     {{ Γ ⊢ A ≈ A' : Sort@s1 }} ->
     {{ Γ, A ⊢ M ≈ M' : B }} ->
     {{ Γ, A ⊢ B ≈ B' : Sort@s2 }} ->
-    {{ Γ ⊢ λ r A B M ≈ λ r A' B' M' : Π r A B }}.
+    {{ Γ ⊢ λ A B M ≈ λ A' B' M' : Π A B }}.
 Proof. impl_opt_constructor. Qed.
 
 #[export]
@@ -218,12 +220,13 @@ Hint Resolve wf_exp_eq_fn_cong' : mcpts.
 #[export]
 Remove Hints wf_exp_eq_fn_cong : mcpts.
 
-Corollary wf_exp_eq_fn_sub' {P : PtsSig} : forall {Γ Γ' σ A M B s1 s2 s3} {r : Ru_pi P s1 s2 s3},
+Corollary wf_exp_eq_fn_sub' {P : PtsSig} : forall {Γ Γ' σ A M B s1 s2 s3},
+    Ru_pi P s1 s2 s3 ->
     {{ Γ ⊢s σ : Γ' }} ->
     {{ Γ' ⊢ A : Sort@s1 }} ->
     {{ Γ', A ⊢ M : B }} ->
     {{ Γ', A ⊢ B : Sort@s2 }} ->
-    {{ Γ ⊢ (λ r A B M)[σ] ≈ λ r A[σ] B[q σ] M[q σ] : (Π r A B)[σ] }}.
+    {{ Γ ⊢ (λ A B M)[σ] ≈ λ A[σ] B[q σ] M[q σ] : (Π A B)[σ] }}.
 Proof. impl_opt_constructor. Qed.
 
 #[export]
@@ -231,14 +234,15 @@ Hint Resolve wf_exp_eq_fn_sub' : mcpts.
 #[export]
 Remove Hints wf_exp_eq_fn_sub : mcpts.
 
-Corollary wf_exp_eq_app_cong' {P : PtsSig} : forall {Γ A B M M' N N' s1 s2 s3} {r : Ru_pi P s1 s2 s3},
-    {{ Γ ⊢ M ≈ M' : Π r A B }} ->
+Corollary wf_exp_eq_app_cong' {P : PtsSig} : forall {Γ : ctx P} {A B M M' N N'},
+    {{ Γ ⊢ M ≈ M' : Π A B }} ->
     {{ Γ ⊢ N ≈ N' : A }} ->
     {{ Γ ⊢ M N ≈ M' N' : B[Id,,N] }}.
 Proof.
   intros.
   gen_presups.
-  assert ({{ Γ ⊢ A : Sort@s1 }} /\ {{ Γ, A ⊢ B : Sort@s2 }}) as [] by mauto 2.
+  pose proof wf_typ_pi_inversion HA0.
+  deex; destruct_conjs.
   mauto 2.
 Qed.
 
@@ -247,15 +251,16 @@ Hint Resolve wf_exp_eq_app_cong' : mcpts.
 #[export]
 Remove Hints wf_exp_eq_app_cong : mcpts.
 
-Corollary wf_exp_eq_app_sub' {P : PtsSig} : forall {Γ Γ' σ A B M N s1 s2 s3} {r : Ru_pi P s1 s2 s3},
+Corollary wf_exp_eq_app_sub' {P : PtsSig} : forall {Γ : ctx P} {Γ' σ A B M N},
     {{ Γ ⊢s σ : Γ' }} ->
-    {{ Γ' ⊢ M : Π r A B }} ->
+    {{ Γ' ⊢ M : Π A B }} ->
     {{ Γ' ⊢ N : A }} ->
     {{ Γ ⊢ (M N)[σ] ≈ M[σ] N[σ] : B[σ,,N[σ]] }}.
 Proof.
   intros.
   gen_presups.
-  assert ({{ Γ' ⊢ A : Sort@s1 }} /\ {{ Γ', A ⊢ B : Sort@s2 }}) as [] by mauto 2.
+  pose proof wf_typ_pi_inversion HAwf0.
+  deex; destruct_conjs.
   mauto 2.
 Qed.
 
@@ -264,12 +269,13 @@ Hint Resolve wf_exp_eq_app_sub' : mcpts.
 #[export]
 Remove Hints wf_exp_eq_app_sub : mcpts.
 
-Corollary wf_exp_eq_pi_beta' {P : PtsSig} : forall {Γ A B M N s1 s2 s3} {r : Ru_pi P s1 s2 s3},
+Corollary wf_exp_eq_pi_beta' {P : PtsSig} : forall {Γ A B M N s1 s2 s3},
+    Ru_pi P s1 s2 s3 ->
     {{ Γ ⊢ A : Sort@s1 }} ->
     {{ Γ, A ⊢ M : B }} ->
     {{ Γ, A ⊢ B : Sort@s2 }} ->
     {{ Γ ⊢ N : A }} ->
-    {{ Γ ⊢ (λ r A B M) N ≈ M[Id,,N] : B[Id,,N] }}.
+    {{ Γ ⊢ (λ A B M) N ≈ M[Id,,N] : B[Id,,N] }}.
 Proof. impl_opt_constructor. Qed.
 
 #[export]
@@ -277,13 +283,14 @@ Hint Resolve wf_exp_eq_pi_beta' : mcpts.
 #[export]
 Remove Hints wf_exp_eq_pi_beta : mcpts.
 
-Corollary wf_exp_eq_pi_eta' {P : PtsSig} : forall {Γ A B M s1 s2 s3} {r : Ru_pi P s1 s2 s3},
-    {{ Γ ⊢ M : Π r A B }} ->
-    {{ Γ ⊢ M ≈ λ r A B (M[Wk] #0) : Π r A B }}.
+Corollary wf_exp_eq_pi_eta' {P : PtsSig} : forall {Γ : ctx P} {A B M},
+    {{ Γ ⊢ M : Π A B }} ->
+    {{ Γ ⊢ M ≈ λ A B (M[Wk] #0) : Π A B }}.
 Proof.
   intros.
   gen_presups.
-  assert ({{ Γ ⊢ A : Sort@s1 }} /\ {{ Γ, A ⊢ B : Sort@s2 }}) as [] by mauto 2.
+  pose proof wf_typ_pi_inversion HAwf.
+  deex; destruct_conjs.
   mauto 2.
 Qed.
 
@@ -294,69 +301,126 @@ Remove Hints wf_exp_eq_pi_eta : mcpts.
 
 
 (** ** Rules for natural numbers *)
-Corollary wf_exp_eq_nat_sub' {P} : forall {Γ s} {r : Ru_nat P s}  σ Γ',
+Corollary wf_exp_succ' {P} : forall {Γ : ctx P} {M},
+    {{ Γ ⊢ M : ℕ }} ->
+    {{ Γ ⊢ succ M : ℕ }}.
+Proof.
+  intros.
+  gen_presups.
+  pose proof wf_typ_nat_inversion HAwf as [s].
+  impl_opt_constructor.
+Qed.
+
+#[export]
+Hint Resolve wf_exp_succ' : mcpts.
+#[export]
+Remove Hints wf_exp_succ : mcpts.
+
+Corollary wf_exp_eq_succ_sub' {P} : forall {Γ : ctx P} {Γ' σ M},
     {{ Γ ⊢s σ : Γ' }} ->
-    {{ Γ ⊢ ℕ[σ] ≈ ℕ : Sort@s }}.
-Proof. impl_opt_constructor. Qed.
+    {{ Γ' ⊢ M : ℕ }} ->
+    {{ Γ ⊢ (succ M)[σ] ≈ succ M[σ] : ℕ }}.
+Proof.
+  intros.
+  gen_presups.
+  pose proof wf_typ_nat_inversion HAwf as [s].
+  mauto 2.
+Qed.
 
 #[export]
-Hint Resolve wf_exp_eq_nat_sub' : mcpts.
+Hint Resolve wf_exp_eq_succ_sub' : mcpts.
 #[export]
-Remove Hints wf_exp_eq_nat_sub : mcpts.
+Remove Hints wf_exp_eq_succ_sub : mcpts.
 
-Corollary wf_exp_eq_natrec_cong' {P} : forall {Γ : ctx P} {A A' MZ MZ' MS MS' M M' s} {r : Ru_nat P s},
-    {{ Γ, ℕ ⊢ A }} ->
-    {{ Γ, ℕ ⊢ A' }} ->
+Corollary wf_exp_eq_succ_cong' {P} : forall {Γ : ctx P} {M M'},
+    {{ Γ ⊢ M ≈ M' : ℕ }} ->
+    {{ Γ ⊢ succ M ≈ succ M' : ℕ }}.
+Proof.
+  intros.
+  gen_presups.
+  pose proof wf_typ_nat_inversion HA as [s].
+  mauto 2.  
+Qed.
+
+#[export]
+Hint Resolve wf_exp_eq_succ_cong' : mcpts.
+#[export]
+Remove Hints wf_exp_eq_succ_cong : mcpts.
+
+
+Corollary wf_exp_eq_natrec_cong' {P} : forall {Γ : ctx P} {A A' MZ MZ' MS MS' M M'},
     {{ Γ, ℕ ⊢ A ≈ A' }} ->
     {{ Γ ⊢ MZ ≈ MZ' : A[Id,,zero] }} ->
     {{ Γ, ℕ, A ⊢ MS ≈ MS' : A[Wk∘Wk,,succ #1] }} ->
     {{ Γ ⊢ M ≈ M' : ℕ }} ->
     {{ Γ ⊢ rec M return A | zero -> MZ | succ -> MS end ≈ rec M' return A' | zero -> MZ' | succ -> MS' end : A[Id,,M] }}.
-Proof. impl_opt_constructor. Qed.
+Proof.
+  intros.
+  gen_presups.
+  pose proof wf_typ_nat_inversion HA as [s].
+  mauto 2.
+Qed.
 
 #[export]
 Hint Resolve wf_exp_eq_natrec_cong' : mcpts.
 #[export]
 Remove Hints wf_exp_eq_natrec_cong : mcpts.
 
-Corollary wf_exp_eq_natrec_sub' {P} : forall {Γ : ctx P} {Γ' σ A MZ MS M s} {r : Ru_nat P s},
+Corollary wf_exp_eq_natrec_sub' {P} : forall {Γ : ctx P} {Γ' σ A MZ MS M},
     {{ Γ ⊢s σ : Γ' }} ->
     {{ Γ', ℕ ⊢ A }} ->
     {{ Γ' ⊢ MZ : A[Id,,zero] }} ->
     {{ Γ', ℕ, A ⊢ MS : A[Wk∘Wk,,succ #1] }} ->
     {{ Γ' ⊢ M : ℕ }} ->
     {{ Γ ⊢ rec M return A | zero -> MZ | succ -> MS end[σ] ≈ rec M[σ] return A[q σ] | zero -> MZ[σ] | succ -> MS[q (q σ)] end : A[σ,,M[σ]] }}.
-Proof. impl_opt_constructor. Qed.
+Proof.
+  intros.
+  gen_presups.
+  pose proof wf_typ_nat_inversion HAwf as [s].
+  mauto 2.
+Qed.
 
 #[export]
 Hint Resolve wf_exp_eq_natrec_sub' : mcpts.
 #[export]
 Remove Hints wf_exp_eq_natrec_sub : mcpts.
 
-Corollary wf_exp_eq_nat_beta_zero' {P} : forall {Γ : ctx P} {A MZ MS s} {r : Ru_nat P s},
+Corollary wf_exp_eq_nat_beta_zero' {P} : forall {Γ : ctx P} {A MZ MS},
     {{ Γ, ℕ ⊢ A }} ->
     {{ Γ ⊢ MZ : A[Id,,zero] }} ->
     {{ Γ, ℕ, A ⊢ MS : A[Wk∘Wk,,succ #1] }} ->
     {{ Γ ⊢ rec zero return A | zero -> MZ | succ -> MS end ≈ MZ : A[Id,,zero] }}.
-Proof. impl_opt_constructor. Qed.
+Proof.
+  intros.
+  gen_presups.
+  assert {{ Γ ⊢ ℕ }} by mauto 2.
+  pose proof wf_typ_nat_inversion H2 as [s].
+  mauto 2.
+Qed.
 
 #[export]
 Hint Resolve wf_exp_eq_nat_beta_zero' : mcpts.
 #[export]
 Remove Hints wf_exp_eq_nat_beta_zero : mcpts.
 
-Corollary wf_exp_eq_nat_beta_succ' {P} : forall {Γ : ctx P} {A MZ MS M s} {r : Ru_nat P s},
+Corollary wf_exp_eq_nat_beta_succ' {P} : forall {Γ : ctx P} {A MZ MS M},
     {{ Γ, ℕ ⊢ A }} ->
     {{ Γ ⊢ MZ : A[Id,,zero] }} ->
     {{ Γ, ℕ, A ⊢ MS : A[Wk∘Wk,,succ #1] }} ->
     {{ Γ ⊢ M : ℕ }} ->
     {{ Γ ⊢ rec (succ M) return A | zero -> MZ | succ -> MS end ≈ MS[Id,,M,,rec M return A | zero -> MZ | succ -> MS end] : A[Id,,succ M] }}.
-Proof. impl_opt_constructor. Qed.
+Proof.
+  intros.
+  gen_presups.
+  pose proof wf_typ_nat_inversion HAwf as [s].
+  mauto 2.
+Qed.
 
 #[export]
 Hint Resolve wf_exp_eq_nat_beta_succ' : mcpts.
 #[export]
 Remove Hints wf_exp_eq_nat_beta_succ : mcpts.
+
 
 (** ** Optimized constructors for wf_subtyp *)
 Corollary wf_typ_subtyp_refl' {P} : forall {Γ : ctx P} {A B},
@@ -369,12 +433,13 @@ Hint Resolve wf_typ_subtyp_refl' : mcpts.
 #[export]
 Remove Hints wf_typ_subtyp_refl : mcpts.
 
-Corollary wf_typ_subtyp_pi' {P} : forall {Γ A A' B B' s1 s2 s3} {r : Ru_pi P s1 s2 s3},
+Corollary wf_typ_subtyp_pi' {P} : forall {Γ A A' B B' s1 s2 s3},
+    Ru_pi P s1 s2 s3 ->
     {{ Γ ⊢ A ≈ A' : Sort@s1 }} ->
     {{ Γ, A ⊢ B : Sort@s2 }} ->
     {{ Γ, A' ⊢ B' : Sort@s2 }} ->
     {{ Γ, A' ⊢ B ⊆ B' }} ->
-    {{ Γ ⊢ Π r A B ⊆ Π r A' B' }}.
+    {{ Γ ⊢ Π A B ⊆ Π A' B' }}.
 Proof. impl_opt_constructor. Qed.
 
 #[export]

@@ -60,14 +60,15 @@ Proof.
 Qed.
 
 
-Lemma subtyp_pi {P} {pred_P : PredicativeSig P} : forall {s1 s2 s3} {r : Ru_pi P s1 s2 s3} Γ A A' B B',
-  {{ ⟪ pred_P ⟫ Γ ⊨ A ≈ A' : Sort@s1 }} ->
-  {{ ⟪ pred_P ⟫ Γ, A ⊨ B : Sort@s2 }} ->
-  {{ ⟪ pred_P ⟫ Γ, A' ⊨ B' : Sort@s2 }} ->
-  {{ ⟪ pred_P ⟫ Γ, A' ⊨ B ⊆ B' }} ->
-  {{ ⟪ pred_P ⟫ Γ ⊨ Π r A B ⊆ Π r A' B' }}.
+Lemma subtyp_pi {P} {pred_P : PredicativeSig P} : forall {s1 s2 s3} Γ A A' B B',
+    Ru_pi P s1 s2 s3 ->
+    {{ ⟪ pred_P ⟫ Γ ⊨ A ≈ A' : Sort@s1 }} ->
+    {{ ⟪ pred_P ⟫ Γ, A ⊨ B : Sort@s2 }} ->
+    {{ ⟪ pred_P ⟫ Γ, A' ⊨ B' : Sort@s2 }} ->
+    {{ ⟪ pred_P ⟫ Γ, A' ⊨ B ⊆ B' }} ->
+    {{ ⟪ pred_P ⟫ Γ ⊨ Π A B ⊆ Π A' B' }}.
 Proof.
-  intros * [env_relΓ]%rel_exp_of_sort_inversion1 []%rel_exp_of_sort_inversion1 []%rel_exp_of_sort_inversion1 [? [? ?]].
+  intros * r [env_relΓ]%rel_exp_of_sort_inversion1 []%rel_exp_of_sort_inversion1 []%rel_exp_of_sort_inversion1 [? [? ?]].
   destruct_conjs.
   handle_per_ctx_env_irrel.
   invert_per_ctx_envs.
@@ -99,10 +100,10 @@ Proof.
 
   (** The proofs for the next two assertions are basically the same *)
   exvar (relation (domain P))
-    ltac:(fun R => assert ({{ DF Π r a0 ρ B ≈ Π r a ρ' B ∈ per_sort_elem pred_P s3 ↘ R }})).
+    ltac:(fun R => assert ({{ DF Π a0 ρ B ≈ Π a ρ' B ∈ per_sort_elem pred_P s3 ↘ R }})).
   {
     intros.
-    per_sort_elem_econstructor; [econstructor | | | solve_refl].
+    per_sort_elem_econstructor; [eassumption | econstructor | | | solve_refl].
     - eauto.
     - eapply rel_exp_pi_core'; [| reflexivity].
       intros.
@@ -111,9 +112,9 @@ Proof.
       econstructor; mauto.
   }
   exvar (relation (domain P))
-    ltac:(fun R => assert ({{ DF Π r a0 ρ B' ≈ Π r a ρ' B' ∈ per_sort_elem pred_P s3 ↘ R }})).
+    ltac:(fun R => assert ({{ DF Π a0 ρ B' ≈ Π a ρ' B' ∈ per_sort_elem pred_P s3 ↘ R }})).
   {
-    per_sort_elem_econstructor; [econstructor | | | solve_refl].
+    per_sort_elem_econstructor; [eassumption | econstructor | | | solve_refl].
     - eauto.
     - eapply rel_exp_pi_core'; [| reflexivity].
       intros.
@@ -127,10 +128,10 @@ Proof.
   }
   
   exvar (relation (domain P))
-    ltac:(fun R => assert ({{ DF Π r a3 ρ B ≈ Π r a2 ρ' B ∈ per_sort_elem pred_P s3 ↘ R }})).
+    ltac:(fun R => assert ({{ DF Π a3 ρ B ≈ Π a2 ρ' B ∈ per_sort_elem pred_P s3 ↘ R }})).
   {
     intros.
-    per_sort_elem_econstructor; [econstructor | mauto 2 | | solve_refl].
+    per_sort_elem_econstructor; [eassumption | econstructor | mauto 2 | | solve_refl].
     - eapply rel_exp_pi_core'; [| reflexivity].
       intros.
       assert {{ Dom ρ ↦ c ≈ ρ' ↦ c' ∈ cons_per_ctx_env env_relΓ head_relA }} as equiv_ρc_ρ'c' by (apply HΓA; intuition).
@@ -140,9 +141,9 @@ Proof.
   }
   
   exvar (relation (domain P))
-    ltac:(fun R => assert ({{ DF Π r a3 ρ B' ≈ Π r a2 ρ' B' ∈ per_sort_elem pred_P s3 ↘ R }})).
+    ltac:(fun R => assert ({{ DF Π a3 ρ B' ≈ Π a2 ρ' B' ∈ per_sort_elem pred_P s3 ↘ R }})).
   {
-    per_sort_elem_econstructor; [econstructor | mauto 2 | | solve_refl].
+    per_sort_elem_econstructor; [eassumption | econstructor | mauto 2 | | solve_refl].
     - eapply rel_exp_pi_core'; [| reflexivity].
       intros.
       assert {{ Dom ρ ↦ c ≈ ρ' ↦ c' ∈ cons_per_ctx_env env_relΓ head_relA }} as equiv_ρc_ρ'c' by (apply HΓA; intuition).
@@ -155,20 +156,20 @@ Proof.
 
   do 2 eexists.
   repeat split; econstructor; mauto 2.
-  econstructor;
-  only 1: mauto;
-  only 3-4: try (saturate_refl; mautosolve 2).
-  - eauto using per_sort_elem_cumu.
-  - intros.
-    assert (cons_per_ctx_env env_relΓ head_relA d{{{ ρ ↦ c }}} d{{{ ρ' ↦ c' }}}) as equiv_ρc_ρ'c' by (apply HΓA; intuition).
-    assert (cons_per_ctx_env env_relΓ head_rel d{{{ ρ ↦ c }}} d{{{ ρ' ↦ c' }}}) as equiv_ρc_ρ'c'0 by (apply HΓA'; intuition).
-    simpl in *.
-    (on_all_hyp: fun H => destruct (H _ _ equiv_ρc_ρ'c')).
-    (on_all_hyp: fun H => destruct (H _ _ equiv_ρc_ρ'c'0)).
-    destruct_conjs.
-    destruct_by_head @rel_exp.    
-    simplify_evals.
-    mauto 2.
+  simpl in *.
+  saturate_refl_for @per_sort_elem.
+  econstructor; mauto 3.
+
+  intros.
+  assert (cons_per_ctx_env env_relΓ head_relA d{{{ ρ ↦ c }}} d{{{ ρ' ↦ c' }}}) as equiv_ρc_ρ'c' by (apply HΓA; intuition).
+  assert (cons_per_ctx_env env_relΓ head_rel d{{{ ρ ↦ c }}} d{{{ ρ' ↦ c' }}}) as equiv_ρc_ρ'c'0 by (apply HΓA'; intuition).
+  simpl in *.
+  (on_all_hyp: fun H => destruct (H _ _ equiv_ρc_ρ'c')).
+  (on_all_hyp: fun H => destruct (H _ _ equiv_ρc_ρ'c'0)).
+  destruct_conjs.
+  destruct_by_head @rel_exp.    
+  simplify_evals.
+  mauto 2.  
 Qed.
 
 #[export]

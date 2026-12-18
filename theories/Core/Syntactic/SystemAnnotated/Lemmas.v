@@ -212,8 +212,8 @@ Proof.
   - assert {{ Γ, A @ annsΓ, ^ (so_Some s1) ⊫ M : B @ ^(so_Some s2) }} by mauto 3.
     mauto 3.
   - assert {{ Γ @ annsΓ ⊫ N : A @ ^(so_Some s1) }} by mauto 3.
-    assert {{ Γ @ annsΓ ⊫ Π r A B : Sort@s3 @ ^so_None }} by mauto 2.
-    assert {{ Γ @ annsΓ ⊫ M : Π r A B @ ^(so_Some s3) }} by mauto 3.
+    assert {{ Γ @ annsΓ ⊫ Π A B : Sort@s3 @ ^so_None }} by mauto 2.
+    assert {{ Γ @ annsΓ ⊫ M : Π A B @ ^(so_Some s3) }} by mauto 3.
     mauto 3.
     
   (** Variables cases *)

@@ -7,8 +7,8 @@ Record PtsSig : Type :=
       Ax_typ : St -> St -> Prop;
       Ax_sub : St -> St -> Prop;
       (** Rules for type constructors *)
-      Ru_pi : St -> St -> St -> Set;
-      Ru_nat : St -> Set;
+      Ru_pi : St -> St -> St -> Prop;
+      Ru_nat : St -> Prop;
     }.
 
 (** Reflexive transitive close of Ax_sub *)

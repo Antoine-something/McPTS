@@ -44,11 +44,12 @@ Qed.
 
 
 (** Basic inversion principle for per_pi *)
-Lemma per_sort_elem_pi_left_inversion {P} {pred_P : PredicativeSig P} : forall {s_in s_out s s'} {r : Ru_pi P s_in s_out s} {a ρ B c' elem_rel},
-    {{ DF Π r a ρ B ≈ c' ∈ per_sort_elem pred_P s' ↘ elem_rel }} ->
-    exists a' ρ' B' in_rel (out_rel : forall {n n'} (equiv_n_n' : {{ Dom n ≈ n' ∈ in_rel }}), relation (domain P)),
-      st_subtyp s s' /\
-      c' = d{{{ Π r a' ρ' B' }}} /\
+Lemma per_sort_elem_pi_left_inversion {P} {pred_P : PredicativeSig P} : forall {s a ρ B c' elem_rel},
+    {{ DF Π a ρ B ≈ c' ∈ per_sort_elem pred_P s ↘ elem_rel }} ->
+    exists s_in s_out s_pi a' ρ' B' in_rel (out_rel : forall {n n'} (equiv_n_n' : {{ Dom n ≈ n' ∈ in_rel }}), relation (domain P)),
+      Ru_pi P s_in s_out s_pi /\
+      st_subtyp s_pi s /\
+      c' = d{{{ Π a' ρ' B' }}} /\
         {{ DF a ≈ a' ∈ per_sort_elem pred_P s_in ↘ in_rel }} /\
         (forall n n' (equiv_n_n' : {{ Dom n ≈ n' ∈ in_rel }}),
             rel_mod_eval (per_sort_elem pred_P s_out) B d{{{ ρ ↦ n }}} B' d{{{ ρ' ↦ n' }}} (out_rel equiv_n_n')) /\
@@ -58,7 +59,7 @@ Proof.
   basic_invert_per_sort_elem H.
   erewrite (per_sort_elem_pi_arg_helper r sub) in equiv_a_a'.
   erewrite (per_sort_elem_pi_ret_helper _ r sub) in H0.
-  eexists a', ρ', B', in_rel, out_rel; eauto.
+  eexists s_in, s_out, s_pi, a', ρ', B', in_rel, out_rel; split; eauto.
 Qed.
 
 #[local]
@@ -119,7 +120,7 @@ Lemma per_sort_elem_pi_econstructor {P} {pred_P : PredicativeSig P} : forall {s_
     (forall {n n'} (equiv_n_n' : {{ Dom n ≈ n' ∈ in_rel }}),
         rel_mod_eval (per_sort_elem pred_P s_out) B d{{{ ρ ↦ n }}} B' d{{{ ρ' ↦ n' }}} (out_rel equiv_n_n')) ->
     (elem_rel <~> fun f f' => forall n n' (equiv_n_n' : {{ Dom n ≈ n' ∈ in_rel }}), rel_mod_app f n f' n' (out_rel equiv_n_n')) ->
-    {{ DF Π r a ρ B ≈ Π r a' ρ' B' ∈ per_sort_elem pred_P s ↘ elem_rel }}.
+    {{ DF Π a ρ B ≈ Π a' ρ' B' ∈ per_sort_elem pred_P s ↘ elem_rel }}.
 Proof.
   intros.  
   rewrite <- (per_sort_elem_pi_arg_helper r sub) in equiv_a_a'.
@@ -270,7 +271,7 @@ Lemma per_sort_elem_trans_main {P : PtsSig} {pred_P : PredicativeSig P} : forall
           R m2 m3 ->
           R m1 m3).
 Proof with (per_sort_elem_econstructor'; mautosolve 4).
-  simpl.
+  simpl.  
   induction 1 using per_sort_elem_ind;
     [> split;
      [ intros * HT2; invert_per_sort_elem' HT2
@@ -284,7 +285,7 @@ Proof with (per_sort_elem_econstructor'; mautosolve 4).
   - (* pi case *)
     destruct_conjs.
     clear_pi_sort_eq_and_pred_rel.
-    per_sort_elem_econstructor'; eauto.
+    per_sort_elem_econstructor'; only 1:(eapply r); eauto.
     + handle_per_sort_elem_irrel.
       intuition.
     + intros.
@@ -374,7 +375,7 @@ Lemma per_sort_elem_pi' {P : PtsSig} {pred_P : PredicativeSig P} :
     (forall {c c'} (equiv_c_c' : {{ Dom c ≈ c' ∈ in_rel }}),
         rel_mod_eval (per_sort_elem pred_P s_out) B d{{{ ρ ↦ c }}} B' d{{{ ρ' ↦ c' }}} (out_rel equiv_c_c')) ->
     (elem_rel <~> fun f f' => forall c c' (equiv_c_c' : {{ Dom c ≈ c' ∈ in_rel }}), rel_mod_app f c f' c' (out_rel equiv_c_c')) ->
-    {{ DF Π r a ρ B ≈ Π r a' ρ' B' ∈ per_sort_elem pred_P s ↘ elem_rel }}.
+    {{ DF Π a ρ B ≈ Π a' ρ' B' ∈ per_sort_elem pred_P s ↘ elem_rel }}.
 Proof.
   intros.
   per_sort_elem_econstructor'; eauto.
@@ -408,12 +409,14 @@ Qed.
 Hint Resolve per_typ_elem_and_per_sort_elem_lowering : mcpts.
 
 (** Any related function space is related in the output sort of its formation rule *)
-Lemma per_sort_elem_pi_lowering {P} (pred_P : PredicativeSig P) : forall {s1 s2 s3 s} {r : Ru_pi P s1 s2 s3} {elem_rel a ρ B a' ρ' B'},
-    {{ DF Π r a ρ B ≈ Π r a' ρ' B' ∈ per_sort_elem pred_P s ↘ elem_rel }} ->
-    {{ DF Π r a ρ B ≈ Π r a' ρ' B' ∈ per_sort_elem pred_P s3 ↘ elem_rel }}.
+Lemma per_sort_elem_pi_lowering {P} (pred_P : PredicativeSig P) : forall {s elem_rel a ρ B a' ρ' B'},
+    {{ DF Π a ρ B ≈ Π a' ρ' B' ∈ per_sort_elem pred_P s ↘ elem_rel }} ->
+    exists s1 s2 s3,
+      Ru_pi P s1 s2 s3 /\ {{ DF Π a ρ B ≈ Π a' ρ' B' ∈ per_sort_elem pred_P s3 ↘ elem_rel }}.
 Proof.
   intros.
   basic_invert_per_sort_elem H.
+  do 3 eexists; split; eauto.
   per_sort_elem_econstructor; mauto 3.
   - clear_pi_sort_eq_and_pred_rel.
     mauto 2.
@@ -425,56 +428,77 @@ Qed.
 
 
 (** Inversion principle for pi case *)
-Lemma per_sort_elem_pi_clean_inversion {P : PtsSig} {pred_P : PredicativeSig P} : forall {s_in s_out s_pi s} {r : Ru_pi P s_in s_out s_pi} {sub : st_subtyp s_pi s} {a a' in_rel ρ ρ' B B' elem_rel},
-    {{ DF a ≈ a' ∈ per_sort_elem pred_P s_in ↘ in_rel }} ->
-    {{ DF Π r a ρ B ≈ Π r a' ρ' B' ∈ per_sort_elem pred_P s ↘ elem_rel }} ->
-    exists (out_rel : forall {n n'} (equiv_n_n' : {{ Dom n ≈ n' ∈ in_rel }}), relation (domain P)),
-      (forall n n' (equiv_n_n' : {{ Dom n ≈ n' ∈ in_rel }}),
-          rel_mod_eval (per_sort_elem pred_P s_out) B d{{{ ρ ↦ n }}} B' d{{{ ρ' ↦ n' }}} (out_rel equiv_n_n')) /\
+Lemma per_sort_elem_pi_clean_inversion {P : PtsSig} {pred_P : PredicativeSig P} : forall {s a a' ρ ρ' B B' elem_rel},
+    {{ DF Π a ρ B ≈ Π a' ρ' B' ∈ per_sort_elem pred_P s ↘ elem_rel }} ->
+    exists s1 s2 s3 in_rel (out_rel : forall {n n'} (equiv_n_n' : {{ Dom n ≈ n' ∈ in_rel }}), relation (domain P)),
+      Ru_pi P s1 s2 s3 /\
+        st_subtyp s3 s /\
+        {{ DF a ≈ a' ∈ per_sort_elem pred_P s1 ↘ in_rel }} /\
+        (forall n n' (equiv_n_n' : {{ Dom n ≈ n' ∈ in_rel }}),
+            rel_mod_eval (per_sort_elem pred_P s2) B d{{{ ρ ↦ n }}} B' d{{{ ρ' ↦ n' }}} (out_rel equiv_n_n')) /\
         (elem_rel <~> fun f f' => forall n n' (equiv_n_n' : {{ Dom n ≈ n' ∈ in_rel }}), rel_mod_app f n f' n' (out_rel equiv_n_n')).
 Proof.
-  intros * sub * Ha HΠ.
-  (unshelve eapply per_sort_elem_pi_left_inversion in HΠ; shelve_unifiable; deex_in HΠ; destruct HΠ as [_ [Heq [? []]]]; inversion Heq; subst).
-  rename a'0 into a'.
-  rename ρ'0 into ρ'.
-  rename B'0 into B'.
-  handle_per_sort_elem_irrel.
-  eexists.
-  split.
-  - instantiate (1 := fun n n' (equiv_n_n' : in_rel n n') m m' =>
-                        forall R,
-                          rel_typ pred_P B d{{{ ρ ↦ n }}} B' d{{{ ρ' ↦ n' }}} R ->
-                          R m m').
-    intros.
-    assert (in_rel0 n n') by intuition.
-    (on_all_hyp: destruct_rel_by_assumption in_rel0).
-    econstructor; eauto.
-    apply -> per_sort_elem_morphism_iff; eauto.
-    split.
-    + intros.
-      destruct_by_head (@rel_typ).
-      simplify_evals.
-      assert (per_sort_elem pred_P s_out R a0 a'0) by mauto 2.
-      handle_per_sort_elem_irrel.
-      intuition.
-    + intuition.
-      eapply H6.
-      econstructor; mauto 3.
-  - split; intros;
-      [assert (in_rel0 n n') by intuition; (on_all_hyp: destruct_rel_by_assumption in_rel0)
-      | assert (in_rel n n') by intuition; (on_all_hyp: destruct_rel_by_assumption in_rel)];
-      econstructor; intuition.
-    + destruct_by_head (@rel_typ P).
-      simplify_evals.
-      assert (per_sort_elem pred_P s_out R a0 a'0) by mauto 2.
-      handle_per_sort_elem_irrel.
-      intuition.
-    + destruct_rel_mod_app.
-      destruct_rel_mod_eval.
-      simplify_evals.
-      eapply H9.
-      econstructor; mauto 3.
+  intros.
+  invert_per_sort_elem' H.
+  clear_pi_sort_eq_and_pred_rel.
+  do 5 eexists.
+  repeat (split; eauto).
+  intros.
+  destruct_rel_mod_eval.
+  clear_pi_sort_eq_and_pred_rel.
+  mauto 2.
 Qed.
+
+(* Lemma per_sort_elem_pi_clean_inversion {P : PtsSig} {pred_P : PredicativeSig P} : forall {s_in s_out s_pi s} {r : Ru_pi P s_in s_out s_pi} {sub : st_subtyp s_pi s} {a a' in_rel ρ ρ' B B' elem_rel}, *)
+(*     {{ DF a ≈ a' ∈ per_sort_elem pred_P s_in ↘ in_rel }} -> *)
+(*     {{ DF Π a ρ B ≈ Π a' ρ' B' ∈ per_sort_elem pred_P s ↘ elem_rel }} -> *)
+(*     exists (out_rel : forall {n n'} (equiv_n_n' : {{ Dom n ≈ n' ∈ in_rel }}), relation (domain P)), *)
+(*       (forall n n' (equiv_n_n' : {{ Dom n ≈ n' ∈ in_rel }}), *)
+(*           rel_mod_eval (per_sort_elem pred_P s_out) B d{{{ ρ ↦ n }}} B' d{{{ ρ' ↦ n' }}} (out_rel equiv_n_n')) /\ *)
+(*         (elem_rel <~> fun f f' => forall n n' (equiv_n_n' : {{ Dom n ≈ n' ∈ in_rel }}), rel_mod_app f n f' n' (out_rel equiv_n_n')). *)
+(* Proof. *)
+(*   intros * sub * Ha HΠ. *)
+(*   (unshelve eapply per_sort_elem_pi_left_inversion in HΠ; shelve_unifiable; deex_in HΠ; destruct HΠ as [_ [Heq [? []]]]; inversion Heq; subst). *)
+(*   rename a'0 into a'. *)
+(*   rename ρ'0 into ρ'. *)
+(*   rename B'0 into B'. *)
+(*   handle_per_sort_elem_irrel. *)
+(*   eexists. *)
+(*   split. *)
+(*   - instantiate (1 := fun n n' (equiv_n_n' : in_rel n n') m m' => *)
+(*                         forall R, *)
+(*                           rel_typ pred_P B d{{{ ρ ↦ n }}} B' d{{{ ρ' ↦ n' }}} R -> *)
+(*                           R m m'). *)
+(*     intros. *)
+(*     assert (in_rel0 n n') by intuition. *)
+(*     (on_all_hyp: destruct_rel_by_assumption in_rel0). *)
+(*     econstructor; eauto. *)
+(*     apply -> per_sort_elem_morphism_iff; eauto. *)
+(*     split. *)
+(*     + intros. *)
+(*       destruct_by_head (@rel_typ). *)
+(*       simplify_evals. *)
+(*       assert (per_sort_elem pred_P s_out R a0 a'0) by mauto 2. *)
+(*       handle_per_sort_elem_irrel. *)
+(*       intuition. *)
+(*     + intuition. *)
+(*       eapply H6. *)
+(*       econstructor; mauto 3. *)
+(*   - split; intros; *)
+(*       [assert (in_rel0 n n') by intuition; (on_all_hyp: destruct_rel_by_assumption in_rel0) *)
+(*       | assert (in_rel n n') by intuition; (on_all_hyp: destruct_rel_by_assumption in_rel)]; *)
+(*       econstructor; intuition. *)
+(*     + destruct_by_head (@rel_typ P). *)
+(*       simplify_evals. *)
+(*       assert (per_sort_elem pred_P s_out R a0 a'0) by mauto 2. *)
+(*       handle_per_sort_elem_irrel. *)
+(*       intuition. *)
+(*     + destruct_rel_mod_app. *)
+(*       destruct_rel_mod_eval. *)
+(*       simplify_evals. *)
+(*       eapply H9. *)
+(*       econstructor; mauto 3. *)
+(* Qed. *)
 
 Ltac invert_per_sort_elem H :=
   (unshelve eapply (per_sort_elem_pi_clean_inversion _) in H; shelve_unifiable; [eassumption |]; destruct H as [? []])

@@ -150,9 +150,9 @@ Proof.
     transitivity {{{ Sort@s2 }}}; mauto 3.
   - assert {{ Γ0 ⊢ A[σ] : Sort@s1 }} by mauto 3.
     assert {{ Γ0, A[σ] ⊢ B[q σ] : Sort@s2 }} by mauto 4.
-    assert {{ Γ0 ⊢ Π r A[σ] B[q σ] }} by mauto 3.
-    transitivity {{{ Π r (A[σ]) (B[q σ]) }}}; [econstructor; mauto 3|].
-    transitivity {{{ Π r (A'[σ]) (B'[q σ]) }}}; [ | econstructor; mauto 4].
+    assert {{ Γ0 ⊢ Π A[σ] B[q σ] }} by mauto 3.
+    transitivity {{{ Π (A[σ]) (B[q σ]) }}}; [econstructor; mauto 3|].
+    transitivity {{{ Π (A'[σ]) (B'[q σ]) }}}; [ | econstructor; mauto 4].
     eapply wf_typ_subtyp_pi; mauto 4.
 Qed.
 

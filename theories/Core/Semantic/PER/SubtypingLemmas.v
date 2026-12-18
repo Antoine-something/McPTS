@@ -22,7 +22,7 @@ Proof.
   - repeat eexists; econstructor; reflexivity.
   - repeat eexists; econstructor;
       per_sort_elem_econstructor; mauto 2; reflexivity.
-  - repeat eexists; econstructor; try eassumption.
+  - do 2 eexists; split; eassumption.
   - repeat eexists;
       unshelve econstructor; try eassumption; shelve_unifiable;
       per_sort_elem_econstructor; mauto 2; try reflexivity;
@@ -49,24 +49,29 @@ Proof.
   - inversion_clear Ha; inversion_clear Hb.
     handle_per_sort_elem_irrel.
     mauto 2.
-  - saturate_refl.
+  - match_by_head @per_typ_elem ltac:(fun H => directed inversion H; subst).
     handle_per_typ_elem_per_sort_elem_irrel.
     invert_per_sort_elems.
-    destruct_conjs.
     clear_pi_sort_eq_and_pred_rel.
-    handle_per_sort_elem_irrel.
+    handle_per_typ_elem_per_sort_elem_irrel.
 
     intros.
-    rename equiv_n_n' into equiv0_n0_n'.
-    assert (in_rel0 n0 n') as equiv_n0_n' by intuition.    
+    rename equiv_n_n' into equiv2_n0_n'.
+    assert (in_rel1 n0 n') as equiv1_n0_n' by intuition.
+    assert (in_rel0 n0 n') as equiv0_n0_n' by intuition.
+    assert (in_rel3 n0 n') as equiv3_n0_n' by intuition.
     destruct_rel_mod_eval.
+    simplify_evals.
     clear_pi_sort_eq_and_pred_rel.
     saturate_refl_for (@per_sort_elem P).
 
     destruct_rel_mod_app.
     econstructor; mauto 2.
+    handle_per_sort_elem_irrel.
     eapply H1; mauto 2.    
-    
+    + rewrite H36; mauto 2.
+    + eapply H37; mauto 2.
+
   - inversion_clear Ha; inversion_clear Hb.
     invert_per_sort_elems.
     apply_relation_equivalence.
@@ -93,10 +98,10 @@ Proof.
     subst;
     mauto;
     destruct_all.
-  - assert ({{ DF Π r a ρ B ≈ Π r a' ρ' B' ∈ per_sort_elem pred_P s_elem ↘ elem_rel }})
+  - assert ({{ DF Π a ρ B ≈ Π a' ρ' B' ∈ per_sort_elem pred_P s_elem ↘ elem_rel }})
       by (per_sort_elem_econstructor; intuition; destruct_rel_mod_eval; mauto).
     saturate_refl_for (@per_sort_elem P).
-    econstructor; eauto.
+    econstructor; mauto 2.
     intros;
       destruct_rel_mod_eval;
       functional_eval_rewrite_clear;
@@ -156,29 +161,29 @@ Proof.
   - dependent destruction Hsub; subst.
     handle_per_sort_elem_irrel.
     unshelve econstructor; only 4: auto; shelve_unifiable; eauto.
-    + etransitivity; eassumption.
-    + intros.
-      saturate_refl_for (@per_sort_elem P).
-      saturate_refl_for in_rel0.
-      (on_all_hyp: fun H => directed invert_per_sort_elem H).
-      destruct_conjs.
+    + transitivity a'; try eassumption.
+      saturate_refl_for @per_sort_elem.
+      handle_per_typ_elem_irrel.
+      eassumption.
+    + match_by_head @per_typ_elem ltac:(fun H => directed inversion H; subst).
+      invert_per_sort_elems.
       clear_pi_sort_eq_and_pred_rel.
-      handle_per_sort_elem_irrel.
-      rename H21 into equiv3_c_c, H22 into equiv3_c'_c'.
-      assert (in_rel c c) as equiv_c_c by intuition.
-      assert (in_rel1 c c) as equiv1_c_c by intuition.
-      assert (in_rel2 c c) as equiv2_c_c by intuition.
-      assert (in_rel c' c') as equiv_c'_c' by intuition.
-      assert (in_rel1 c' c') as equiv1_c'_c' by intuition.
-      assert (in_rel2 c' c') as equiv2_c'_c' by intuition.
+      handle_per_typ_elem_per_sort_elem_irrel.
+      
+      intros.
+      rename H8 into equiv4_c_c'.
+      assert (in_rel1 c c') as equiv1_c_c' by intuition.
+      assert (in_rel2 c c') as equiv2_c_c' by intuition.
+      assert (in_rel3 c c') as equiv3_c_c' by intuition.
+      saturate_refl_for in_rel1.
+      saturate_refl_for in_rel2.
+      saturate_refl_for in_rel3.
+      saturate_refl_for in_rel4.
       destruct_rel_mod_eval.
       simplify_evals.
       clear_pi_sort_eq_and_pred_rel.
-      
-      assert (per_subtyp pred_P b a0) by mauto 2.
-      assert (per_subtyp pred_P a0 b') by mauto 2.
-      eapply (H1 c c' b a0); mauto 2.
-    + pose proof (per_sort_elem_pi_lowering pred_P H2).
+      assert (per_subtyp pred_P b a3) by mauto 2.
+      assert (per_subtyp pred_P a3 b') by mauto 2.
       mauto 2.
 Qed.
 
@@ -242,18 +247,18 @@ Proof.
   reflexivity.
 Qed.
 
-Lemma per_subtyp_pi_inv_left {P} (pred_P : PredicativeSig P) : forall {s1 s2 s3 c a ρ B} {r : Ru_pi P s1 s2 s3},
-    {{ SubT Π r a ρ B <: c ∈ per_subtyp pred_P }} ->
-    exists a' ρ' B', c = d{{{ Π r a' ρ' B' }}}.
+Lemma per_subtyp_pi_inv_left {P} (pred_P : PredicativeSig P) : forall {c a ρ B},
+    {{ SubT Π a ρ B <: c ∈ per_subtyp pred_P }} ->
+    exists a' ρ' B', c = d{{{ Π a' ρ' B' }}}.
 Proof.
   simpl.
   intros.
   do 2 (dependent destruction H; mauto).
 Qed.
 
-Lemma per_subtyp_pi_inv_right {P} (pred_P : PredicativeSig P) : forall {s1 s2 s3 c a ρ B} {r : Ru_pi P s1 s2 s3},
-    {{ SubT c <: Π r a ρ B ∈ per_subtyp pred_P }} ->
-    exists a' ρ' B', c = d{{{ Π r a' ρ' B' }}}.
+Lemma per_subtyp_pi_inv_right {P} (pred_P : PredicativeSig P) : forall {c a ρ B},
+    {{ SubT c <: Π a ρ B ∈ per_subtyp pred_P }} ->
+    exists a' ρ' B', c = d{{{ Π a' ρ' B' }}}.
 Proof.
   simpl.
   intros.

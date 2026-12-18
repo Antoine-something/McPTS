@@ -5,8 +5,8 @@ From McPTS.Core.Completeness Require Import LogicalRelation TermStructureCases S
 Import Domain_Notations.
 
 
-Lemma rel_exp_of_pi_inversion {P : PtsSig} {pred_P : PredicativeSig P} : forall {Γ M M' A B s1 s2 s3} {r : Ru_pi P s1 s2 s3},
-    {{ ⟪ pred_P ⟫ Γ ⊨ M ≈ M' : Π r A B }} ->
+Lemma rel_exp_of_pi_inversion {P : PtsSig} {pred_P : PredicativeSig P} : forall {Γ M M' A B},
+    {{ ⟪ pred_P ⟫ Γ ⊨ M ≈ M' : Π A B }} ->
     exists env_rel,
       {{ EF Γ ≈ Γ ∈ per_ctx_env pred_P ↘ env_rel }} /\
         forall ρ ρ' (equiv_ρ_ρ' : {{ Dom ρ ≈ ρ' ∈ env_rel }}),
@@ -40,7 +40,8 @@ Proof.
     eexists; mauto 2.
 Qed.
 
-Lemma rel_exp_of_pi {P} {pred_P : PredicativeSig P} : forall {Γ env_rel M M' A B s1 s2 s3} {r : Ru_pi P s1 s2 s3},
+Lemma rel_exp_of_pi {P} {pred_P : PredicativeSig P} : forall {Γ env_rel M M' A B s1 s2 s3},
+    Ru_pi P s1 s2 s3 ->
     {{ EF Γ ≈ Γ ∈ per_ctx_env pred_P ↘ env_rel }} ->
     (forall ρ ρ' (equiv_ρ_ρ' : {{ Dom ρ ≈ ρ' ∈ env_rel }}),
       exists in_rel out_rel,
@@ -50,9 +51,9 @@ Lemma rel_exp_of_pi {P} {pred_P : PredicativeSig P} : forall {Γ env_rel M M' A 
               rel_exp B d{{{ ρ ↦ c }}} B d{{{ ρ' ↦ c' }}} (per_sort pred_P s2) /\
                 rel_typ pred_P B d{{{ ρ ↦ c }}} B d{{{ ρ' ↦ c' }}} (out_rel c c' equiv_c_c')) /\
           rel_exp M ρ M' ρ' (fun f f' => forall c c' (equiv_c_c' : in_rel c c'), rel_mod_app f c f' c' (out_rel c c' equiv_c_c'))) ->
-    {{ ⟪ pred_P ⟫ Γ ⊨ M ≈ M' : Π r A B }}.
+    {{ ⟪ pred_P ⟫ Γ ⊨ M ≈ M' : Π A B }}.
 Proof.
-  intros * HΓ H.
+  intros * r HΓ H.
   eexists; split; try eassumption.
   intros.
   pose proof (H _ _ equiv_ρ_ρ') as [in_rel [out_rel [HAs1 [HA [HB]]]]].
@@ -82,7 +83,7 @@ Proof.
 Qed.
 
 Ltac eexists_rel_exp_of_pi :=
-  unshelve eapply (rel_exp_of_pi _); shelve_unifiable; [eassumption |].
+  unshelve eapply (rel_exp_of_pi _ _); shelve_unifiable; try eassumption. (* [eassumption |]. *)
 
 #[local]
 Ltac extract_output_info_with P ρ c ρ' c' env_rel :=
@@ -142,13 +143,14 @@ Proof.
   econstructor; mauto 2.
 Qed.
 
-Lemma rel_exp_pi_cong {P} {pred_P : PredicativeSig P} : forall {s1 s2 s3 Γ A A' B B'} {r : Ru_pi P s1 s2 s3},
+Lemma rel_exp_pi_cong {P} {pred_P : PredicativeSig P} : forall {s1 s2 s3 Γ A A' B B'},
+    Ru_pi P s1 s2 s3 ->
     {{ ⟪ pred_P ⟫ Γ ⊨ A : Sort@s1 }} ->
     {{ ⟪ pred_P ⟫ Γ ⊨ A ≈ A' : Sort@s1 }} ->
     {{ ⟪ pred_P ⟫ Γ, A ⊨ B ≈ B' : Sort@s2 }} ->
-    {{ ⟪ pred_P ⟫ Γ ⊨ Π r A B ≈ Π r A' B' : Sort@s3 }}.
+    {{ ⟪ pred_P ⟫ Γ ⊨ Π A B ≈ Π A' B' : Sort@s3 }}.
 Proof.
-  intros * [env_relΓ]%rel_exp_of_sort_inversion1 []%rel_exp_of_sort_inversion1 [env_relΓA]%rel_exp_of_sort_inversion1.
+  intros * r [env_relΓ]%rel_exp_of_sort_inversion1 []%rel_exp_of_sort_inversion1 [env_relΓA]%rel_exp_of_sort_inversion1.
   destruct_conjs.
   pose proof H1.
   invert_per_ctx_env H1.
@@ -182,13 +184,14 @@ Qed.
 Hint Resolve rel_exp_pi_cong : mcpts.
 
 
-Lemma rel_exp_pi_sub {P : PtsSig} {pred_P : PredicativeSig P} : forall {s1 s2 s3} {r : Ru_pi P s1 s2 s3} {Γ Γ' σ A B},
+Lemma rel_exp_pi_sub {P : PtsSig} {pred_P : PredicativeSig P} : forall {s1 s2 s3 Γ Γ' σ A B},
+    Ru_pi P s1 s2 s3 ->
     {{ ⟪ pred_P ⟫ Γ ⊨s σ : Γ' }} ->
     {{ ⟪ pred_P ⟫ Γ' ⊨ A : Sort@s1 }} ->
     {{ ⟪ pred_P ⟫ Γ', A ⊨ B : Sort@s2 }} ->
-    {{ ⟪ pred_P ⟫ Γ ⊨ (Π r A B)[σ] ≈ Π r (A[σ]) (B[q σ]) : Sort@s3 }}.
+    {{ ⟪ pred_P ⟫ Γ ⊨ (Π A B)[σ] ≈ Π (A[σ]) (B[q σ]) : Sort@s3 }}.
 Proof with mautosolve.
-  intros * [env_relΓ] [env_relΓ']%rel_exp_of_sort_inversion1 []%rel_exp_of_sort_inversion1.
+  intros * r [env_relΓ] [env_relΓ']%rel_exp_of_sort_inversion1 []%rel_exp_of_sort_inversion1.
   destruct_conjs.
   pose env_relΓ'.
   invert_per_ctx_envs.
@@ -229,13 +232,14 @@ Qed.
 Hint Resolve rel_exp_pi_sub : mcpts.
 
 
-Lemma rel_exp_fn_cong {P : PtsSig} {pred_P : PredicativeSig P} : forall {s1 s2 s3} {r : Ru_pi P s1 s2 s3} {Γ A A' B B' M M'},
+Lemma rel_exp_fn_cong {P : PtsSig} {pred_P : PredicativeSig P} : forall {s1 s2 s3} {Γ A A' B B' M M'},
+    Ru_pi P s1 s2 s3 ->
     {{ ⟪ pred_P ⟫ Γ ⊨ A ≈ A' : Sort@s1 }} ->
     {{ ⟪ pred_P ⟫ Γ, A ⊨ B ≈ B' : Sort@s2 }} ->
     {{ ⟪ pred_P ⟫ Γ, A ⊨ M ≈ M' : B }} ->
-    {{ ⟪ pred_P ⟫ Γ ⊨ λ r A B M ≈ λ r A' B' M' : Π r A B }}.
+    {{ ⟪ pred_P ⟫ Γ ⊨ λ A B M ≈ λ A' B' M' : Π A B }}.
 Proof with mautosolve.
-    intros * [env_relΓ]%rel_exp_of_sort_inversion1 [env_relΓA]%rel_exp_of_sort_inversion1 [] .
+  intros * r [env_relΓ]%rel_exp_of_sort_inversion1 [env_relΓA]%rel_exp_of_sort_inversion1 [] .
   destruct_conjs.
   invert_per_ctx_envs.
 
@@ -260,29 +264,28 @@ Proof with mautosolve.
   destruct_by_head (@per_sort P).
   functional_eval_rewrite_clear.
   do 2 eexists.
-
   
   repeat split; [econstructor | econstructor | | | econstructor]; mauto.
-    - destruct_rel_typ.
-      simplify_evals.
-      assert (per_typ_elem pred_P x a m') by mauto 2.
-      handle_per_typ_elem_irrel.
-      assert (cons_per_ctx_env env_relΓ head_rel d{{{ ρ ↦ c }}} d{{{ ρ' ↦ c'}}}) as equiv_ρc_ρ'c' by mauto 3.
-      pose proof (H2 _ _ equiv_ρc_ρ'c') as [elem_relB []].
-      destruct_rel_typ.
-      simplify_evals.
-      eexists; mauto 2.
-      assert (cons_per_ctx_env env_relΓ elem_relA d{{{ ρ ↦ c }}} d{{{ ρ' ↦ c'}}}) as equiv'_ρc_ρ'c'.
-      {
-        econstructor; mauto 3.
-        apply H11; mauto 2.
-      }
-      pose proof (H3 _ _ equiv'_ρc_ρ'c').
-      destruct_by_head (@rel_exp).
-      simplify_evals.
-      destruct_by_head (@per_sort).
-      assert (per_sort_elem pred_P s2 elem_relB a0 a'0) by mauto 2.
-      eexists; mauto 2.
+  - destruct_rel_typ.
+    simplify_evals.
+    assert (per_typ_elem pred_P x a m') by mauto 2.
+    handle_per_typ_elem_irrel.
+    assert (cons_per_ctx_env env_relΓ head_rel d{{{ ρ ↦ c }}} d{{{ ρ' ↦ c'}}}) as equiv_ρc_ρ'c' by mauto 3.
+    pose proof (H2 _ _ equiv_ρc_ρ'c') as [elem_relB []].
+    destruct_rel_typ.
+    simplify_evals.
+    eexists; mauto 2.
+    assert (cons_per_ctx_env env_relΓ elem_relA d{{{ ρ ↦ c }}} d{{{ ρ' ↦ c'}}}) as equiv'_ρc_ρ'c'.
+    {
+      econstructor; mauto 3.
+      apply H11; mauto 2.
+    }
+    pose proof (H3 _ _ equiv'_ρc_ρ'c').
+    destruct_by_head (@rel_exp).
+    simplify_evals.
+    destruct_by_head (@per_sort).
+    assert (per_sort_elem pred_P s2 elem_relB a0 a'0) by mauto 2.
+    eexists; mauto 2.
 
   - eapply rel_exp_pi_core; eauto; try reflexivity.
     intros.
@@ -345,14 +348,15 @@ Qed.
 Hint Resolve rel_exp_fn_cong : mcpts.
 
 
-Lemma rel_exp_fn_sub {P : PtsSig} {pred_P : PredicativeSig P} : forall {s1 s2 s3} {r : Ru_pi P s1 s2 s3} {Γ Γ' σ A M B},
+Lemma rel_exp_fn_sub {P : PtsSig} {pred_P : PredicativeSig P} : forall {s1 s2 s3 Γ Γ' σ A M B},
+    Ru_pi P s1 s2 s3 ->
     {{ ⟪ pred_P ⟫ Γ ⊨s σ : Γ' }} ->
     {{ ⟪ pred_P ⟫ Γ' ⊨ A : Sort@s1 }} ->
     {{ ⟪ pred_P ⟫ Γ', A ⊨ M : B }} ->
     {{ ⟪ pred_P ⟫ Γ', A ⊨ B : Sort@s2 }} ->
-    {{ ⟪ pred_P ⟫ Γ ⊨ (λ r A B M)[σ] ≈ λ r A[σ] B[q σ] M[q σ] : (Π r A B)[σ] }}.
+    {{ ⟪ pred_P ⟫ Γ ⊨ (λ A B M)[σ] ≈ λ A[σ] B[q σ] M[q σ] : (Π A B)[σ] }}.
 Proof with mautosolve.
-  intros * [env_relΓ [? [env_relΓ']]] [env_relΓ'']%rel_exp_of_sort_inversion1 [env_relΓ'A] [env_relΓ'A']%rel_exp_of_sort_inversion1.
+  intros * r [env_relΓ [? [env_relΓ']]] [env_relΓ'']%rel_exp_of_sort_inversion1 [env_relΓ'A] [env_relΓ'A']%rel_exp_of_sort_inversion1.
   destruct_conjs.
   pose env_relΓ'A.
   invert_per_ctx_envs.
@@ -373,7 +377,7 @@ Proof with mautosolve.
   eexists.
   split; econstructor; mauto 4.
   - econstructor; mauto.
-    per_sort_elem_econstructor; [econstructor | | | apply Equivalence_Reflexive]; eauto.
+    per_sort_elem_econstructor; [eassumption | econstructor | | | apply Equivalence_Reflexive]; eauto.
     intros.
     eapply rel_exp_pi_core'; eauto; try reflexivity.
     clear dependent c.
@@ -431,8 +435,8 @@ Qed.
 #[export]
 Hint Resolve rel_exp_fn_sub : mcpts.
 
-Lemma rel_exp_app_cong {P : PtsSig} {pred_P : PredicativeSig P} : forall {s1 s2 s3} {r : Ru_pi P s1 s2 s3} {Γ M M' A B N N'},
-    {{ ⟪ pred_P ⟫ Γ ⊨ M ≈ M' : Π r A B }} ->
+Lemma rel_exp_app_cong {P : PtsSig} {pred_P : PredicativeSig P} : forall {Γ M M' A B N N'},
+    {{ ⟪ pred_P ⟫ Γ ⊨ M ≈ M' : Π A B }} ->
     {{ ⟪ pred_P ⟫ Γ ⊨ N ≈ N' : A }} ->
     {{ ⟪ pred_P ⟫ Γ ⊨ M N ≈ M' N' : B[Id,,N] }}.
 Proof with intuition.
@@ -465,9 +469,9 @@ Qed.
 Hint Resolve rel_exp_app_cong : mcpts.
 
 
-Lemma rel_exp_app_sub {P : PtsSig} {pred_P : PredicativeSig P} : forall {s1 s2 s3} {r : Ru_pi P s1 s2 s3} {Γ σ Γ' M A B N},
+Lemma rel_exp_app_sub {P : PtsSig} {pred_P : PredicativeSig P} : forall {Γ σ Γ' M A B N},
     {{ ⟪ pred_P ⟫ Γ ⊨s σ : Γ' }} ->
-    {{ ⟪ pred_P ⟫ Γ' ⊨ M : Π r A B }} ->
+    {{ ⟪ pred_P ⟫ Γ' ⊨ M : Π A B }} ->
     {{ ⟪ pred_P ⟫ Γ' ⊨ N : A }} ->
     {{ ⟪ pred_P ⟫ Γ ⊨ (M N)[σ] ≈ M[σ] N[σ] : B[σ,,N[σ]] }}.
 Proof with mautosolve.
@@ -492,13 +496,14 @@ Qed.
 Hint Resolve rel_exp_app_sub : mcpts.
 
 
-Lemma rel_exp_pi_beta {P : PtsSig} {pred_P : PredicativeSig P} : forall {s1 s2 s3} {r : Ru_pi P s1 s2 s3} {Γ A M B N},
+Lemma rel_exp_pi_beta {P : PtsSig} {pred_P : PredicativeSig P} : forall {s1 s2 s3 Γ A M B N},
+    Ru_pi P s1 s2 s3 ->
     {{ ⟪ pred_P ⟫ Γ, A ⊨ M : B }} ->
     {{ ⟪ pred_P ⟫ Γ, A ⊨ B : Sort@s2 }} ->
     {{ ⟪ pred_P ⟫ Γ ⊨ N : A }} ->
-    {{ ⟪ pred_P ⟫ Γ ⊨ (λ r A B M) N ≈ M[Id,,N] : B[Id,,N] }}.
+    {{ ⟪ pred_P ⟫ Γ ⊨ (λ A B M) N ≈ M[Id,,N] : B[Id,,N] }}.
 Proof with mautosolve.
-  intros * [env_relΓA] [env_relΓA']%rel_exp_of_sort_inversion1 [env_relΓ].
+  intros * r [env_relΓA] [env_relΓA']%rel_exp_of_sort_inversion1 [env_relΓ].
   destruct_conjs.
   pose env_relΓA.
   invert_per_ctx_envs.
@@ -532,14 +537,14 @@ Qed.
 #[export]
 Hint Resolve rel_exp_pi_beta : mcpts.
 
-
-Lemma rel_exp_pi_eta {P : PtsSig} {pred_P : PredicativeSig P} : forall {s1 s2 s3} {r : Ru_pi P s1 s2 s3} {Γ M A B},
+Lemma rel_exp_pi_eta {P : PtsSig} {pred_P : PredicativeSig P} : forall {s1 s2 s3 Γ M A B},
+    Ru_pi P s1 s2 s3 ->
     {{ ⟪ pred_P ⟫ Γ ⊨ A : Sort@s1 }} ->
     {{ ⟪ pred_P ⟫ Γ, A ⊨ B : Sort@s2 }} ->
-    {{ ⟪ pred_P ⟫ Γ ⊨ M : Π r A B }} ->
-    {{ ⟪ pred_P ⟫ Γ ⊨ M ≈ λ r A B (M[Wk] #0) : Π r A B }}.
+    {{ ⟪ pred_P ⟫ Γ ⊨ M : Π A B }} ->
+    {{ ⟪ pred_P ⟫ Γ ⊨ M ≈ λ A B (M[Wk] #0) : Π A B }}.
 Proof with mautosolve.
-  intros * []%rel_exp_of_sort_inversion1 [env_relΓA]%rel_exp_of_sort_inversion1 [env_relΓ]%rel_exp_of_pi_inversion.
+  intros * r []%rel_exp_of_sort_inversion1 [env_relΓA]%rel_exp_of_sort_inversion1 [env_relΓ]%rel_exp_of_pi_inversion.
   destruct_conjs.
   handle_per_ctx_env_irrel.
   rename x into env_relΓ.

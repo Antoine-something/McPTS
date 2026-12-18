@@ -40,25 +40,12 @@ Section functional_eval.
             ρσ1 = ρσ2).
   Proof with ((on_all_hyp: fun H => erewrite H in *; eauto); solve [eauto]) using.
     apply eval_mut_ind; intros.
-    
-    1,5-9,10,13-19: progressive_inversion; do 2 f_equal; try reflexivity...
 
-    - progressive_inversion.
-      eapply env_lookup_functional; mauto 2.
-  
-    (** 'progressive_inversion' does not work well with functions because of the rule annotations
-        use 'progressive_invert' on the relevant assumption instead *)      
-    - progressive_invert H0.
-      assert (a = a0) by mauto.
-      congruence.
+    1,3-19: progressive_inversion; do 2 f_equal; try reflexivity...
 
-    - progressive_invert H.
-      reflexivity.
-    - progressive_invert H0.
-      mauto.
-    - progressive_invert H0.
-      rewrite <- (H _ H0).
-      mauto.
+    (** Variable case *)
+    progressive_inversion.
+    eapply env_lookup_functional; mauto 2.
   Qed.
 
   Corollary functional_eval_exp {P : PtsSig} : forall {M : exp P} {ρ m1 m2},

@@ -24,73 +24,76 @@ Hint Resolve wf_exp_sort_inversion : mcpts.
 
 
 (** ** For function *)
-Lemma wf_exp_pi_inversion {P : PtsSig} : forall {Γ A B C s1 s2 s3} {r : Ru_pi P s1 s2 s3},
-    {{ Γ ⊢ Π r A B : C }} ->
-    {{ Γ ⊢ A : Sort@s1 }} /\ {{ Γ, A ⊢ B : Sort@s2 }} /\ {{ Γ ⊢ Sort@s3 ⊆ C }}.
+Lemma wf_exp_pi_inversion {P : PtsSig} : forall {Γ A B C},
+    {{ Γ ⊢ Π A B : C }} ->
+    exists s1 s2 s3,
+      Ru_pi P s1 s2 s3 /\ {{ Γ ⊢ A : Sort@s1 }} /\ {{ Γ, A ⊢ B : Sort@s2 }} /\ {{ Γ ⊢ Sort@s3 ⊆ C }}.
 Proof with mautosolve 4.
   intros * H.
   dependent induction H;
     gen_core_presups; mauto 3.
-  - assert {{ Γ ⊢ Sort@s3 }} by mauto 3.
-    repeat split; mauto 3.
-  - split; [|split];
-      [| | transitivity A0; mauto 2];
-      eapply IHwf_exp; mauto 2.
+  - do 3 eexists; repeat split; mauto 3.
+  - specialize (IHwf_exp Γ A B A0 ltac:(reflexivity) ltac:(reflexivity) ltac:(reflexivity)).
+    deex; destruct_conjs.
+    do 3 eexists; repeat split; mauto 3.
 Qed.
 
 #[export]
 Hint Resolve wf_exp_pi_inversion : mcpts.
 
-Corollary wf_exp_pi_inversion' {P : PtsSig} : forall {Γ A B C s1 s2 s3} {r : Ru_pi P s1 s2 s3},
-    {{ Γ ⊢ Π r A B : C }} ->
-    {{ Γ ⊢ A : Sort@s1 }} /\ {{ Γ, A ⊢ B : Sort@s2 }}.
+Corollary wf_exp_pi_inversion' {P : PtsSig} : forall {Γ A B C},
+    {{ Γ ⊢ Π A B : C }} ->
+    exists s1 s2 s3,
+      Ru_pi P s1 s2 s3 /\ {{ Γ ⊢ A : Sort@s1 }} /\ {{ Γ, A ⊢ B : Sort@s2 }}.
 Proof with mautosolve 4.
   intros * ?%wf_exp_pi_inversion.
-  destruct_conjs; mauto 2.
+  deex; destruct_conjs.
+  do 3 eexists; repeat split; mauto 2.
 Qed.
 
-Corollary wf_exp_pi_inversion_typ {P} : forall {Γ A B C s1 s2 s3} {r : Ru_pi P s1 s2 s3},
-    {{ Γ ⊢ Π r A B : C }} ->
-    {{ Γ ⊢ Sort@s3 ⊆ C }}.
+Corollary wf_exp_pi_inversion_typ {P} : forall {Γ A B C},
+    {{ Γ ⊢ Π A B : C }} ->
+    exists s1 s2 s3,
+      Ru_pi P s1 s2 s3 /\ {{ Γ ⊢ Sort@s3 ⊆ C }}.
 Proof.
   intros * ?%wf_exp_pi_inversion.
-  destruct_conjs; mauto 2.
+  deex; destruct_conjs.
+  do 3 eexists; repeat split; mauto 2.
 Qed.
 
 #[export]
 Hint Resolve wf_exp_pi_inversion' wf_exp_pi_inversion_typ : mcpts.
 
 
-Corollary wf_exp_fn_inversion {P : PtsSig} : forall {Γ A B M C s1 s2 s3} {r : Ru_pi P s1 s2 s3},
-    {{ Γ ⊢ λ r A B M : C }} ->
-    {{ Γ, A ⊢ M : B }} /\ {{ Γ ⊢ Π r A B ⊆ C }}.
+Corollary wf_exp_fn_inversion {P : PtsSig} : forall {Γ : ctx P} {A B M C},
+    {{ Γ ⊢ λ A B M : C }} ->
+    {{ Γ, A ⊢ M : B }} /\ {{ Γ ⊢ Π A B ⊆ C }}.
 Proof with solve [mauto].
   intros * H.
   dependent induction H;
     gen_core_presups.
   - split; mauto.
-  - specialize (IHwf_exp Γ A B M A0 s1 s2 s3 r ltac:(reflexivity) ltac:(reflexivity) ltac:(reflexivity)).
-    destruct_conjs.
+  - specialize (IHwf_exp A B M A0 ltac:(reflexivity) ltac:(reflexivity)) as [].
     split; mauto 2.
 Qed.
 
 #[export]
 Hint Resolve wf_exp_fn_inversion : mcpts.
 
-Lemma wf_exp_app_inversion {P : PtsSig} : forall {Γ M N C},
+Lemma wf_exp_app_inversion {P : PtsSig} : forall {Γ : ctx P} {M N C},
     {{ Γ ⊢ M N : C }} ->
-    exists A B s1 s2 s3 (r : Ru_pi P s1 s2 s3),
-      {{ Γ ⊢ M : Π r A B }} /\ {{ Γ ⊢ N : A }} /\ {{ Γ ⊢ B[Id,,N] ⊆ C }}.
+    exists A B,
+      {{ Γ ⊢ M : Π A B }} /\ {{ Γ ⊢ N : A }} /\ {{ Γ ⊢ B[Id,,N] ⊆ C }}.
 Proof with mautosolve 4.
   intros * H.
   dependent induction H;
     gen_core_presups.
-  - do 6 eexists; repeat split; eauto.
+  - do 2 eexists; repeat split; eauto.
     assert {{ Γ ⊢ B[Id,,N] : Sort@s2 }} by mauto 3.
     eapply wf_typ_subtyp_refl; mauto 3.
-  - specialize (IHwf_exp Γ M N A ltac:(reflexivity) ltac:(reflexivity) ltac:(reflexivity)).
+  - specialize (IHwf_exp M N A ltac:(reflexivity) ltac:(reflexivity)).
     destruct_conjs.
-    do 6 eexists; repeat split; mauto.
+    do 2 eexists; repeat split; mauto 3.
 Qed.
 
 #[export]
@@ -117,12 +120,12 @@ Hint Resolve wf_exp_vlookup_inversion : mcpts.
 (** ** For natural numbers *)
 Lemma wf_exp_nat_inversion {P} : forall {Γ A},
     {{ Γ ⊢ ℕ : A }} ->
-    exists s (r : Ru_nat P s),
-      {{ Γ ⊢ Sort@s ⊆ A }}.
+    exists s,
+      Ru_nat P s /\ {{ Γ ⊢ Sort@s ⊆ A }}.
 Proof with mautosolve.
   intros * H.
   dependent induction H.
-  - do 2 eexists; mauto 3.
+  - eexists; mauto 3.
   - specialize (IHwf_exp Γ A0 ltac:(reflexivity) ltac:(reflexivity) ltac:(reflexivity)).
     destruct_conjs.
     eexists; mauto 3. 
@@ -133,15 +136,15 @@ Hint Resolve wf_exp_nat_inversion : mcpts.
 
 Corollary wf_exp_zero_inversion {P} : forall {Γ : ctx P} {A},
     {{ Γ ⊢ zero : A }} ->
-    exists s (r : Ru_nat P s),
-      {{ Γ ⊢ ℕ ⊆ A }}.
+    exists s,
+      Ru_nat P s /\ {{ Γ ⊢ ℕ ⊆ A }}.
 Proof with mautosolve.
   intros * H.
   dependent induction H.
-  - eexists. mauto.
+  - eexists; mauto.
   - specialize (IHwf_exp A0 ltac:(reflexivity) ltac:(reflexivity)) as [s [r]].
     destruct_conjs.
-    do 2 eexists; mauto 2. 
+    eexists; split; mauto 2. 
 Qed.
 
 #[export]
@@ -198,8 +201,8 @@ Qed.
 #[export]
 Hint Resolve wf_exp_sub_inversion : mcpts.
 
-(** * Inversion principles for [wf_typ] *)
 
+(** * Inversion principles for [wf_typ] *)
 Lemma wf_typ_inversion {P} : forall {Γ : ctx P} {A},
     {{ Γ ⊢ A }} ->
     (exists s, {{ Γ ⊢ A ≈ Sort@s }} \/ {{ Γ ⊢ A : Sort@s }}).
@@ -216,7 +219,7 @@ Hint Resolve wf_typ_inversion : mcpts.
 
 Lemma wf_typ_nat_inversion {P} : forall {Γ : ctx P},
     {{ Γ ⊢ ℕ }} ->
-    exists s (r : Ru_nat P s), True.
+    exists s, Ru_nat P s.
 Proof.
   inversion 1; subst.
   pose proof wf_exp_nat_inversion H0 as [s' [r]].
@@ -224,9 +227,10 @@ Proof.
 Qed.
 
 (** ** For functions *)
-Corollary wf_typ_pi_inversion {P : PtsSig} : forall {Γ A B s1 s2 s3} {r : Ru_pi P s1 s2 s3},
-    {{ Γ ⊢ Π r A B }} ->
-    {{ Γ ⊢ A : Sort@s1 }} /\ {{ Γ, A ⊢ B : Sort@s2 }}.
+Corollary wf_typ_pi_inversion {P : PtsSig} : forall {Γ A B},
+    {{ Γ ⊢ Π A B }} ->
+    exists s1 s2 s3,
+      Ru_pi P s1 s2 s3 /\ {{ Γ ⊢ A : Sort@s1 }} /\ {{ Γ, A ⊢ B : Sort@s2 }}.
 Proof.
   inversion 1; mauto 2.
 Qed.
@@ -234,12 +238,13 @@ Qed.
 #[export]
 Hint Resolve wf_typ_pi_inversion : mcpts.
 
-Corollary wf_typ_pi_inversion' {P : PtsSig} : forall {Γ A B s1 s2 s3} {r : Ru_pi P s1 s2 s3},
-    {{ Γ ⊢ Π r A B }} ->
-    {{ Γ ⊢ Π r A B : Sort@s3 }}.
+Corollary wf_typ_pi_inversion' {P : PtsSig} : forall {Γ A B},
+    {{ Γ ⊢ Π A B }} ->
+    exists s1 s2 s3,
+      Ru_pi P s1 s2 s3 /\ {{ Γ ⊢ Π A B : Sort@s3 }}.
 Proof.
   intros * ?%wf_typ_pi_inversion.
-  destruct_conjs; mauto 2.
+  destruct_conjs; repeat eexists; mauto 2.
 Qed.
 
 #[export]
@@ -247,7 +252,6 @@ Hint Resolve wf_typ_pi_inversion' : mcpts.
 
 
 (** * Inversion principles for [wf_sub] *)
-
 Lemma wf_sub_id_inversion {P : PtsSig} : forall {Γ : ctx P} {Γ'},
     {{ Γ ⊢s Id : Γ' }} ->
     {{ ⊢ Γ ⊆ Γ' }}.

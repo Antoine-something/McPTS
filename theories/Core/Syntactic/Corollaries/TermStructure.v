@@ -40,7 +40,6 @@ Qed.
 
 Hint Resolve wf_typ_invert_sub_id : mcpts.
 
-
 Corollary wf_exp_invert_sub_id_on_typ {P : PtsSig} : forall {Γ : ctx P} {M A},
     {{ Γ ⊢ M : A[Id] }} ->
     {{ Γ ⊢ M : A }}.
@@ -180,10 +179,10 @@ Proof.
     assert {{ Γ0, A[σ] ⊢s q σ : Γ, A }} by mauto 3.
     assert {{ Γ0, A'[σ] ⊢s q σ ≈ q σ' : Γ, A' }} by mauto 3.
     assert {{ Γ0, A'[σ'] ⊢s q σ ≈ q σ' : Γ, A' }} by mauto 3.
-    assert {{ Γ0 ⊢ (Π r A B)[σ] ≈ Π r A[σ] B[q σ] }} by mauto 3.
-    transitivity {{{ Π r (A[σ]) (B[q σ]) }}}; mauto 2.
-    assert {{ Γ0 ⊢ (Π r A' B')[σ'] ≈ Π r A'[σ'] B'[q σ'] }} by mauto 3.
-    transitivity {{{ Π r (A'[σ']) (B'[q σ']) }}}; mauto 3.
+    assert {{ Γ0 ⊢ (Π A B)[σ] ≈ Π A[σ] B[q σ] }} by mauto 3.
+    transitivity {{{ Π (A[σ]) (B[q σ]) }}}; mauto 2.
+    assert {{ Γ0 ⊢ (Π A' B')[σ'] ≈ Π A'[σ'] B'[q σ'] }} by mauto 3.
+    transitivity {{{ Π (A'[σ']) (B'[q σ']) }}}; mauto 3.
     assert {{ Γ0 ⊢ A[σ] ≈ A'[σ'] : Sort@s1 }} by mauto 3.
     assert {{ Γ0, A'[σ'] ⊢s q σ' : Γ, A' }} by mauto 3.
     eapply wf_typ_subtyp_pi'; mauto 2.    

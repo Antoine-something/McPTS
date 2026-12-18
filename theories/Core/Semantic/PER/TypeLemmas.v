@@ -312,9 +312,10 @@ Qed.
 
 
 (** Lowering for pi *)
-Lemma per_typ_elem_pi_lowering {P} (pred_P : PredicativeSig P) : forall {s1 s2 s3} {r : Ru_pi P s1 s2 s3} {elem_rel a ρ B a' ρ' B'},
-    {{ DF Π r a ρ B ≈ Π r a' ρ' B' ∈ per_typ_elem pred_P ↘ elem_rel }} ->
-    {{ DF Π r a ρ B ≈ Π r a' ρ' B' ∈ per_sort_elem pred_P s3 ↘ elem_rel }}.
+Lemma per_typ_elem_pi_lowering {P} (pred_P : PredicativeSig P) : forall {elem_rel a ρ B a' ρ' B'},
+    {{ DF Π a ρ B ≈ Π a' ρ' B' ∈ per_typ_elem pred_P ↘ elem_rel }} ->
+    exists s1 s2 s3,
+      Ru_pi P s1 s2 s3 /\ {{ DF Π a ρ B ≈ Π a' ρ' B' ∈ per_sort_elem pred_P s3 ↘ elem_rel }}.
 Proof.
   intros.
   inversion_clear H.

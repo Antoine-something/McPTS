@@ -5,7 +5,8 @@ Import Syntax_Notations.
 (** * Presuposition cases for [wf_exp_eq] *)
 
 (** ** Function cases *)
-Lemma presup_wf_exp_eq_fn_cong_right {P : PtsSig} : forall {Γ A A' B B' M' s1 s2 s3} (r : Ru_pi P s1 s2 s3),
+Lemma presup_wf_exp_eq_fn_cong_right {P : PtsSig} : forall {Γ A A' B B' M' s1 s2 s3},
+    Ru_pi P s1 s2 s3 ->
     {{ ⊢ Γ }} ->
     {{ Γ ⊢ A : Sort@s1 }} ->
     {{ Γ ⊢ A' : Sort@s1 }} ->
@@ -15,21 +16,23 @@ Lemma presup_wf_exp_eq_fn_cong_right {P : PtsSig} : forall {Γ A A' B B' M' s1 s
     {{ Γ, A ⊢ B' : Sort@s2 }} ->
     {{ Γ, A ⊢ B ≈ B' : Sort@s2 }} ->
     {{ Γ, A ⊢ M' : B' }} ->
-    {{ Γ ⊢ λ r A' B' M' : Π r A B }}.
+    {{ Γ ⊢ λ A' B' M' : Π A B }}.
 Proof.
   intros.
-  assert {{ Γ ⊢ Π r A B ≈ Π r A' B' : Sort@s3 }} by mauto 3.
+  assert {{ Γ ⊢ Π A B ≈ Π A' B' : Sort@s3 }} by mauto 3.
   assert {{ ⊢ Γ, A ≈ Γ, A' }} by (econstructor; mauto 3).
   assert {{ Γ, A' ⊢ B' : Sort@s2 }} by mauto 3.
   assert {{ Γ, A' ⊢ M' : B' }} by mauto 2.
-  assert {{ Γ ⊢ Π r A B : Sort@s3 }} by mauto 2.
-  assert {{ Γ ⊢ Π r A' B' : Sort@s3 }} by mauto 4.
-  enough {{ Γ ⊢ λ r A' B' M' : Π r A' B' }}; mautosolve 3.
+  assert {{ Γ ⊢ Π A B : Sort@s3 }} by mauto 2.
+  assert {{ Γ ⊢ Π A' B' : Sort@s3 }} by mauto 4.
+  enough {{ Γ ⊢ λ A' B' M' : Π A' B' }}; mautosolve 3.
 Qed.
+
 #[local]
 Hint Resolve presup_wf_exp_eq_fn_cong_right : mcpts.
 
-Lemma presup_wf_exp_eq_fn_sub_right {P : PtsSig} : forall {Γ Γ' σ A B M s1 s2 s3} {r : Ru_pi P s1 s2 s3},
+Lemma presup_wf_exp_eq_fn_sub_right {P : PtsSig} : forall {Γ Γ' σ A B M s1 s2 s3},
+    Ru_pi P s1 s2 s3 ->
     {{ ⊢ Γ }} ->
     {{ ⊢ Γ' }} ->
     {{ Γ ⊢s σ : Γ' }} ->
@@ -37,28 +40,29 @@ Lemma presup_wf_exp_eq_fn_sub_right {P : PtsSig} : forall {Γ Γ' σ A B M s1 s2
     {{ ⊢ Γ', A }} ->
     {{ Γ', A ⊢ B : Sort@s2 }} ->
     {{ Γ', A ⊢ M : B }} ->
-    {{ Γ ⊢ λ r A[σ] B[q σ] M[q σ] : (Π r A B)[σ] }}.
+    {{ Γ ⊢ λ A[σ] B[q σ] M[q σ] : (Π A B)[σ] }}.
 Proof.
   intros.
   assert {{ Γ ⊢ A[σ] : Sort@s1 }} by mauto 2.
   assert {{ Γ, A[σ] ⊢ B[q σ] : Sort@s2 }} by mauto 4.
-  assert {{ Γ ⊢ Π r A[σ] B[q σ] : Sort@s3 }} by mauto 2.
-  assert {{ Γ ⊢ Π r A[σ] B[q σ] ≈ Π r A[σ] B[q σ] : Sort@s3 }} by mauto 2.
+  assert {{ Γ ⊢ Π A[σ] B[q σ] : Sort@s3 }} by mauto 2.
+  assert {{ Γ ⊢ Π A[σ] B[q σ] ≈ Π A[σ] B[q σ] : Sort@s3 }} by mauto 2.
   assert {{ Γ, A[σ] ⊢s q σ : Γ', A }} by mauto 3.
   assert {{ Γ, A[σ] ⊢ M[q σ] : B[q σ] }} by mauto 3.
-  assert {{ Γ ⊢ λ r A[σ] B[q σ] M[q σ] : Π r A[σ] B[q σ] }} by mauto 3.
+  assert {{ Γ ⊢ λ A[σ] B[q σ] M[q σ] : Π A[σ] B[q σ] }} by mauto 3.
   eapply wf_exp_conv_exp_eq; mauto 3.
 Qed.
 
 #[local]
 Hint Resolve presup_wf_exp_eq_fn_sub_right : mcpts.
 
-Lemma presup_wf_exp_eq_app_cong_right {P : PtsSig} : forall {Γ A B M' N N' s1 s2 s3} {r : Ru_pi P s1 s2 s3},
+Lemma presup_wf_exp_eq_app_cong_right {P : PtsSig} : forall {Γ A B M' N N' s1 s2 s3},
+    Ru_pi P s1 s2 s3 ->
     {{ ⊢ Γ }} ->
     {{ Γ ⊢ A : Sort@s1 }} ->
     {{ ⊢ Γ, A }} ->
     {{ Γ, A ⊢ B : Sort@s2 }} ->
-    {{ Γ ⊢ M' : Π r A B }} ->
+    {{ Γ ⊢ M' : Π A B }} ->
     {{ Γ ⊢ N : A }} ->
     {{ Γ ⊢ N' : A }} ->
     {{ Γ ⊢ N ≈ N' : A }} ->
@@ -77,26 +81,27 @@ Qed.
 #[local]
 Hint Resolve presup_wf_exp_eq_app_cong_right : mcpts.
 
-Lemma presup_wf_exp_eq_app_sub_left {P : PtsSig} : forall {Γ Γ' σ A B M N s1 s2 s3} {r : Ru_pi P s1 s2 s3},
+Lemma presup_wf_exp_eq_app_sub_left {P : PtsSig} : forall {Γ Γ' σ A B M N s1 s2 s3},
+    Ru_pi P s1 s2 s3 ->
     {{ ⊢ Γ }} ->
     {{ ⊢ Γ' }} ->
     {{ Γ ⊢s σ : Γ' }} ->
     {{ Γ' ⊢ A : Sort@s1 }} ->
     {{ ⊢ Γ', A }} ->
     {{ Γ', A ⊢ B : Sort@s2 }} ->
-    {{ Γ' ⊢ M : Π r A B }} ->
+    {{ Γ' ⊢ M : Π A B }} ->
     {{ Γ' ⊢ N : A }} ->
     {{ Γ ⊢ (M N)[σ] : B[σ,,N[σ]] }}.
 Proof.
   intros.
   assert {{ Γ, A[σ] ⊢s q σ : Γ', A }} by mauto 3.
-  assert {{ Γ ⊢ (Π r A B)[σ] : Sort@s3 }} by mauto 3.
-  assert {{ Γ ⊢ M[σ] : (Π r A B)[σ] }} by mauto 4.
+  assert {{ Γ ⊢ (Π A B)[σ] : Sort@s3 }} by mauto 3.
+  assert {{ Γ ⊢ M[σ] : (Π A B)[σ] }} by mauto 4.
   assert {{ Γ ⊢ A[σ] : Sort@s1 }} by mauto 2.
   assert {{ Γ, A[σ] ⊢ B[q σ] : Sort@s2 }} by mauto 2.
-  assert {{ Γ ⊢ Π r A[σ] B[q σ] : Sort@s3 }} by mauto 2.
-  assert {{ Γ ⊢ (Π r A B)[σ] ≈ Π r A[σ] B[q σ] : Sort@s3 }} by mauto 3.
-  assert {{ Γ ⊢ M[σ] : Π r A[σ] B[q σ] }} by mauto 2.
+  assert {{ Γ ⊢ Π A[σ] B[q σ] : Sort@s3 }} by mauto 2.
+  assert {{ Γ ⊢ (Π A B)[σ] ≈ Π A[σ] B[q σ] : Sort@s3 }} by mauto 3.
+  assert {{ Γ ⊢ M[σ] : Π A[σ] B[q σ] }} by mauto 2.
   assert {{ Γ' ⊢ N : A[Id] }} by mauto 2.
   assert {{ Γ ⊢s (Id,,N)∘σ ≈ Id∘σ,,N[σ] : Γ', A }} by mauto 4.
   assert {{ Γ ⊢s (Id,,N)∘σ ≈ σ,,N[σ] : Γ', A }} by mauto 3.
@@ -117,14 +122,15 @@ Qed.
 #[local]
 Hint Resolve presup_wf_exp_eq_app_sub_left : mcpts.
 
-Lemma presup_wf_exp_eq_app_sub_right {P : PtsSig} : forall {Γ Γ' σ A B M N s1 s2 s3} {r : Ru_pi P s1 s2 s3},
+Lemma presup_wf_exp_eq_app_sub_right {P : PtsSig} : forall {Γ Γ' σ A B M N s1 s2 s3},
+    Ru_pi P s1 s2 s3 ->
     {{ ⊢ Γ }} ->
     {{ ⊢ Γ' }} ->
     {{ Γ ⊢s σ : Γ' }} ->
     {{ Γ' ⊢ A : Sort@s1 }} ->
     {{ ⊢ Γ', A }} ->
     {{ Γ', A ⊢ B : Sort@s2 }} ->
-    {{ Γ' ⊢ M : Π r A B }} ->
+    {{ Γ' ⊢ M : Π A B }} ->
     {{ Γ' ⊢ N : A }} ->
     {{ Γ ⊢ M[σ] N[σ] : B[σ,,N[σ]] }}.
 Proof.
@@ -132,11 +138,11 @@ Proof.
   assert {{ Γ ⊢ A[σ] : Sort@s1 }} by mauto 2.
   assert {{ Γ, A[σ] ⊢s q σ : Γ', A }} by mauto 3.
   assert {{ Γ, A[σ] ⊢ B[q σ] : Sort@s2 }} by mauto 2.
-  assert {{ Γ ⊢ (Π r A B)[σ] ≈ Π r A[σ] B[q σ] }} by mauto 3.
-  assert {{ Γ ⊢ (Π r A B)[σ] : Sort@s3 }} by mauto 3.
-  assert {{ Γ ⊢ (Π r A B)[σ] }} by mauto 2.
-  assert {{ Γ ⊢ M[σ] : (Π r A B)[σ] }} by mauto 4.
-  assert {{ Γ ⊢ M[σ] : Π r A[σ] B[q σ] }} by (eapply wf_exp_conv_typ_eq; mauto 3).
+  assert {{ Γ ⊢ (Π A B)[σ] ≈ Π A[σ] B[q σ] }} by mauto 3.
+  assert {{ Γ ⊢ (Π A B)[σ] : Sort@s3 }} by mauto 3.
+  assert {{ Γ ⊢ (Π A B)[σ] }} by mauto 2.
+  assert {{ Γ ⊢ M[σ] : (Π A B)[σ] }} by mauto 4.
+  assert {{ Γ ⊢ M[σ] : Π A[σ] B[q σ] }} by (eapply wf_exp_conv_typ_eq; mauto 3).
   assert {{ Γ ⊢ N[σ] : A[σ] }} by mauto 3.
   assert {{ Γ ⊢s q σ∘(Id,,N[σ]) ≈ σ,,N[σ] : Γ', A }} by mauto 3.
   assert {{ Γ ⊢s Id,,N[σ] : Γ, A[σ] }} by mauto 3.
@@ -152,26 +158,27 @@ Qed.
 #[local]
 Hint Resolve presup_wf_exp_eq_app_sub_right : mcpts.
 
-Lemma presup_wf_exp_eq_pi_eta_right {P : PtsSig} : forall {Γ A B M s1 s2 s3} {r : Ru_pi P s1 s2 s3},
+Lemma presup_wf_exp_eq_pi_eta_right {P : PtsSig} : forall {Γ A B M s1 s2 s3},
+    Ru_pi P s1 s2 s3 ->
     {{ ⊢ Γ }} ->
     {{ Γ ⊢ A : Sort@s1 }} ->
     {{ ⊢ Γ, A }} ->
     {{ Γ, A ⊢ B : Sort@s2 }} ->
-    {{ Γ ⊢ M : Π r A B }} ->
-    {{ Γ ⊢ λ r A B (M[Wk] #0) : Π r A B }}.
+    {{ Γ ⊢ M : Π A B }} ->
+    {{ Γ ⊢ λ A B (M[Wk] #0) : Π A B }}.
 Proof.
   intros.
   assert {{ Γ, A ⊢s Wk : Γ }} by mauto 2.
   assert {{ Γ, A, A[Wk] ⊢s q Wk : Γ, A }} by mauto 3.
   assert {{ Γ, A ⊢ A[Wk] : Sort@s1 }} by mauto 2.
   assert {{ Γ, A, A[Wk] ⊢ B[q Wk] : Sort@s2 }} by mauto 2.
-  assert {{ Γ, A ⊢ (Π r A B)[Wk] ≈ Π r A[Wk] B[q Wk] }} by mauto 3.
-  assert {{ Γ, A ⊢ (Π r A B)[Wk] : Sort@s3 }} by mauto 3.
-  assert {{ Γ, A ⊢ (Π r A B)[Wk] }} by mauto 2.
-  assert {{ Γ, A ⊢ Π r A[Wk] B[q Wk] : Sort@s3 }} by mauto 3.
-  assert {{ Γ, A ⊢ Π r A[Wk] B[q Wk] }} by mauto 2.
-  assert {{ Γ, A ⊢ M[Wk] : (Π r A B)[Wk] }} by mauto 4.
-  assert {{ Γ, A ⊢ M[Wk] : Π r A[Wk] B[q Wk] }} by (eapply wf_exp_conv_typ_eq; mauto 3).
+  assert {{ Γ, A ⊢ (Π A B)[Wk] ≈ Π A[Wk] B[q Wk] }} by mauto 3.
+  assert {{ Γ, A ⊢ (Π A B)[Wk] : Sort@s3 }} by mauto 3.
+  assert {{ Γ, A ⊢ (Π A B)[Wk] }} by mauto 2.
+  assert {{ Γ, A ⊢ Π A[Wk] B[q Wk] : Sort@s3 }} by mauto 3.
+  assert {{ Γ, A ⊢ Π A[Wk] B[q Wk] }} by mauto 2.
+  assert {{ Γ, A ⊢ M[Wk] : (Π A B)[Wk] }} by mauto 4.
+  assert {{ Γ, A ⊢ M[Wk] : Π A[Wk] B[q Wk] }} by (eapply wf_exp_conv_typ_eq; mauto 3).
   assert {{ Γ, A ⊢ A[Wk] : Sort@s1 }} by mauto 3.
   assert {{ Γ, A ⊢ #0 : A[Wk] }} by mauto 2.
   assert {{ Γ, A ⊢s q Wk∘(Id,,#0) ≈ Id : Γ, A }} by (etransitivity; mauto 3).
@@ -185,7 +192,7 @@ Qed.
 #[local]
 Hint Resolve presup_wf_exp_eq_pi_eta_right : mcpts.
 
-(** Variable cases *) 
+(** ** Variable cases *) 
 Lemma presup_wf_exp_eq_var_0_sub_left {P : PtsSig} : forall {Γ : ctx P} {Γ' σ A M},
     {{ ⊢ Γ }} ->
     {{ ⊢ Γ' }} ->
@@ -224,7 +231,7 @@ Qed.
 #[local]
 Hint Resolve presup_wf_exp_eq_var_S_sub_left : mcpts.
 
-(** Closure cases *)
+(** ** Closure cases *)
 Lemma presup_wf_exp_eq_sub_cong_right {P : PtsSig} : forall {Γ : ctx P} {Γ' σ σ' A M M'},
     {{ ⊢ Γ' }} ->
     {{ Γ' ⊢ A }} ->
@@ -271,20 +278,14 @@ Proof.
   induction H; try solve [econstructor; mauto 2].
   - assert {{ Γ ⊢ Sort@s1 : Sort@s2 }} by mauto 2.
     mauto 2.
-  - assert {{ Γ ⊢ Π r A B : Sort@s3 }} by mauto 2.
+  - assert {{ Γ ⊢ Π A B : Sort@s3 }} by mauto 2.
     mauto 2.
-  - enough {{ Γ ⊢ (λ r A B M)[Id] : (Π r A B)[Id] }} by (eapply wf_exp_conv_typ_eq; mauto 4).
+  - enough {{ Γ ⊢ (λ A B M)[Id] : (Π A B)[Id] }} by (eapply wf_exp_conv_typ_eq; mauto 4).
     econstructor; mauto 3.
   - assert {{ Γ ⊢s Id,,N : Γ, A }} by mauto 3.
     assert {{ Γ ⊢ B[Id,,N] : Sort@s2 }} by mauto 2.
     eapply @wf_exp_conv_typ_eq with (A := {{{ B[Id,,N][Id] }}}); mauto 4.
   - eapply @wf_exp_conv_typ_eq with (A := {{{ A[Id] }}}); mauto 4.
-  (* - gen_core_presups. *)
-  (*   assert {{ Γ ⊢ A[σ][Id] ≈ A[σ∘Id] }} by mauto 3. *)
-  (*   assert {{ Γ ⊢ A[σ∘Id] ≈ A[σ] }} by mauto 4. *)
-  (*   assert {{ Γ ⊢ A[σ][Id] ≈ A[σ] }} by (etransitivity; mauto 2). *)
-  (*   eapply wf_exp_conv_typ_eq with (A := {{{ A[σ][Id] }}}); mauto 3. *)
-  (*   mauto 4. *)
   - mauto 3.
   - mauto 3.
   - assert {{ Γ ⊢ succ M : ℕ }} by mauto 2.
@@ -303,8 +304,9 @@ Qed.
 #[local]
 Hint Resolve presup_wf_exp_sub_id_left : mcpts.
 
-(** Nat cases *)
-Lemma presup_wf_exp_eq_natrec_cong_right {P} : forall {Γ : ctx P} {A A' MZ' MS' M M' s} {r : Ru_nat P s},
+(** ** Nat cases *)
+Lemma presup_wf_exp_eq_natrec_cong_right {P} : forall {Γ : ctx P} {A A' MZ' MS' M M' s},
+    Ru_nat P s ->
     {{ ⊢ Γ, ℕ }} ->
     {{ Γ, ℕ ⊢ A }} ->
     {{ Γ, ℕ ⊢ A' }} ->
@@ -336,7 +338,8 @@ Qed.
 #[local]
 Hint Resolve presup_wf_exp_eq_natrec_cong_right : mcpts.
 
-Lemma presup_wf_exp_eq_natrec_sub_left {P} : forall  {Γ : ctx P} {Γ' σ A MZ MS M s} {r : Ru_nat P s},
+Lemma presup_wf_exp_eq_natrec_sub_left {P} : forall  {Γ : ctx P} {Γ' σ A MZ MS M s},
+    Ru_nat P s ->
     {{ ⊢ Γ }} ->
     {{ ⊢ Γ' }} ->
     {{ Γ ⊢s σ : Γ' }} ->
@@ -360,7 +363,8 @@ Qed.
 #[local]
 Hint Resolve presup_wf_exp_eq_natrec_sub_left : mcpts.
 
-Lemma presup_wf_exp_eq_natrec_sub_right_helper {P : PtsSig} : forall {Γ : ctx P} {Γ' σ A M s} {r : Ru_nat P s},
+Lemma presup_wf_exp_eq_natrec_sub_right_helper {P : PtsSig} : forall {Γ : ctx P} {Γ' σ A M s},
+    Ru_nat P s ->
     {{ Γ ⊢s σ : Γ' }} ->
     {{ Γ', ℕ ⊢ A }} -> 
     {{ Γ ⊢ M : ℕ }} ->
@@ -380,7 +384,8 @@ Qed.
 #[local]
 Hint Resolve presup_wf_exp_eq_natrec_sub_right_helper : mcpts. 
  
-Lemma presup_wf_exp_eq_natrec_sub_right {P} : forall {Γ : ctx P} {Γ' σ A MZ MS M s} {r : Ru_nat P s},
+Lemma presup_wf_exp_eq_natrec_sub_right {P} : forall {Γ : ctx P} {Γ' σ A MZ MS M s},
+    Ru_nat P s ->
     {{ ⊢ Γ }} ->
     {{ ⊢ Γ' }} ->
     {{ Γ ⊢s σ : Γ' }} ->
@@ -422,7 +427,8 @@ Qed.
 #[local]
 Hint Resolve presup_wf_exp_eq_natrec_sub_right : mcpts.
 
-Lemma presup_wf_exp_eq_beta_succ_right {P} : forall {Γ : ctx P} {A MZ MS M s} {r : Ru_nat P s},
+Lemma presup_wf_exp_eq_beta_succ_right {P} : forall {Γ : ctx P} {A MZ MS M s},
+    Ru_nat P s ->
     {{ ⊢ Γ, ℕ }} ->
     {{ Γ, ℕ ⊢ A  }} ->
     {{ ⊢ Γ }} ->
