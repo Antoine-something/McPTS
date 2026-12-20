@@ -1,4 +1,14 @@
 From Stdlib Require Import RelationClasses.
+From Sumatra Require Import Modes Multiplicity Contexts Semiring SemiringContext.
+
+Class ZeroProduct R `{Semiring R} := {
+  zero_product : forall r s, sr_mul r s = sr_zero -> r = sr_zero \/ s = sr_zero
+  }.
+
+Class NonSingular R `{Semiring R} := {
+  non_singular : sr_one <> sr_zero
+}.
+
 
 Record PtsSig : Type :=
   mkPtsSig {
@@ -9,7 +19,22 @@ Record PtsSig : Type :=
       (** Rules for type constructors *)
       Ru_pi : St -> St -> St -> Set;
       Ru_nat : St -> Set;
+      (** Resource algebra *)
+      R : Set;
+      SR : Semiring R;
+      MO : Type;
+      MS : ModeSystem MO;
+      m : MO;
+      (* Decidability and zero product *)
+      DZ :: @DecZero R Scaling.MA;
+      ZP :: @ZeroProduct R SR;
+      NS :: @NonSingular R SR 
     }.
+
+Existing Instance SR.
+Existing Instance MS.
+#[export] Instance MA_of_sig (P : PtsSig) : MultAlgebra (R P) := Scaling.MA.
+#[export] Instance SR_of_sig (P : PtsSig) : Semiring (R P) := SR P.
 
 (** Reflexive transitive close of Ax_sub *)
 Inductive st_subtyp {P : PtsSig} : P -> P -> Prop :=

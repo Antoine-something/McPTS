@@ -30,7 +30,7 @@ Qed.
 Hint Resolve functional_ctx_lookup : mcpts. 
 
 (** ** Basic inversion principle for contexts *)
-Lemma ctx_decomp {P : PtsSig} : forall {Γ : ctx P} {A}, {{ ⊢ Γ, A }} -> {{ ⊢ Γ }} /\ {{ Γ ⊢ A }}.
+Lemma ctx_decomp {P : PtsSig} : forall {Γ : ctx P} {A ρ}, {{ ⊢ Γ, A⊠ρ }} -> {{ ⊢ Γ }} /\ {{ Γ ⊢[Erased] A }}.
 Proof with now eauto.
   inversion 1; split; mauto 2.
 Qed.
@@ -38,12 +38,12 @@ Qed.
 #[export]
 Hint Resolve ctx_decomp : mcpts.
 
-Corollary ctx_decomp_left {P : PtsSig} : forall {Γ : ctx P} {A}, {{ ⊢ Γ, A }} -> {{ ⊢ Γ }}.
+Corollary ctx_decomp_left {P : PtsSig} : forall {Γ : ctx P} {A ρ}, {{ ⊢ Γ, A⊠ρ }} -> {{ ⊢ Γ }}.
 Proof with easy.
   intros * ?%ctx_decomp...
 Qed.
 
-Corollary ctx_decomp_right {P : PtsSig} : forall {Γ : ctx P} {A}, {{ ⊢ Γ, A }} -> {{ Γ ⊢ A }}.
+Corollary ctx_decomp_right {P : PtsSig} : forall {Γ : ctx P} {A ρ}, {{ ⊢ Γ, A⊠ρ }} -> {{ Γ ⊢[Erased] A }}.
 Proof with easy.
   intros * ?%ctx_decomp...
 Qed.
@@ -55,13 +55,13 @@ Hint Resolve ctx_decomp_left ctx_decomp_right : mcpts.
 #[local]
 Ltac invert_wf_ctx1 H :=
   match type of H with
-  | {{ ⊢ ^?Γ, ^?A }} =>
+  | {{ ⊢ ^(extend_ctx ?Γ ?A ?ρ) }} =>
       let HΓ := fresh "HΓ" in
       let HA := fresh "HAs" in
       pose proof ctx_decomp H as [HΓ HA];
       match goal with
-      | _: {{ Γ ⊢ A }} |- _ => clear HA
-      | _: __mark__ _ {{ Γ ⊢ A }} |- _ => clear HA
+      | _: {{ Γ ⊢[Erased] A }} |- _ => clear HA
+      | _: __mark__ _ {{ Γ ⊢[Erased] A }} |- _ => clear HA
       end
   end.
 
@@ -112,7 +112,7 @@ Hint Resolve presup_wf_ctx_subtyp presup_wf_ctx_subtyp_left presup_wf_ctx_subtyp
 (** ** For substitution well-formedness *)
 Lemma presup_wf_sub {P : PtsSig} : forall {Γ : ctx P} {Γ' σ}, {{ Γ ⊢s σ : Γ' }} -> {{ ⊢ Γ }} /\ {{ ⊢ Γ' }}.
 Proof with mautosolve.
-  induction 1; destruct_pairs...
+  induction 1; destruct_pairs; mauto.
 Qed.
   
 Corollary presup_wf_sub_codom {P : PtsSig} : forall {Γ : ctx P} {Γ' σ}, {{ Γ ⊢s σ : Γ' }} -> {{ ⊢ Γ }}.

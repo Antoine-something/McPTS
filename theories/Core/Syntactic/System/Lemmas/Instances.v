@@ -8,9 +8,9 @@ Import Syntax_Notations.
 (** * Equality judgments are equivalences *)
 (** ** For wf_exp_eq *)
 (** wf_exp_eq is reflexive with respect to wf_exp *)
-Lemma wf_exp_eq_refl {P : PtsSig} : forall {Γ : ctx P} {M A},
-    {{ Γ ⊢ M : A }} ->
-    {{ Γ ⊢ M ≈ M : A }}.
+Lemma wf_exp_eq_refl {P : PtsSig} : forall {Γ : ctx P} {ϕ M A},
+    {{ Γ ⊢[ϕ] M : A }} ->
+    {{ Γ ⊢[ϕ] M ≈ M : A }}.
 Proof. mauto. Qed.
 
 #[export]
@@ -18,7 +18,7 @@ Hint Resolve wf_exp_eq_refl : mcpts.
 
 (** wf_exp_eq is symmetric and transitive *)
 #[export]
-Instance wf_exp_eq_PER {P : PtsSig} (Γ : ctx P) (A : typ P) : PER (wf_exp_eq Γ A).
+Instance wf_exp_eq_PER {P : PtsSig} (Γ : ctx P) (ϕ : fragment) (A : typ P) : PER (wf_exp_eq Γ ϕ A).
 Proof.
   split.
   - eauto using wf_exp_eq_sym.
@@ -26,7 +26,7 @@ Proof.
 Qed.
 
 #[export]
-Instance wf_exp_eq_per_elem {P : PtsSig} (Γ : ctx P) (A : typ P) : PERElem _ (wf_exp Γ A) (wf_exp_eq Γ A).
+Instance wf_exp_eq_per_elem {P : PtsSig} (Γ : ctx P) (ϕ : fragment) (A : typ P) : PERElem _ (wf_exp Γ ϕ A) (wf_exp_eq Γ ϕ A).
 Proof.
   intros a Ha. mauto.
 Qed.
@@ -60,7 +60,7 @@ Qed.
 (* For wf_typ_eq, reflexivity follows from symmetry and transitivity *)
 (** wf_typ_eq is symmetric and transitive *)
 #[export]
-Instance wf_typ_eq_PER {P : PtsSig} (Γ : ctx P) : PER (wf_typ_eq Γ).
+Instance wf_typ_eq_PER {P : PtsSig} (Γ : ctx P) (ϕ : fragment) : PER (wf_typ_eq Γ ϕ).
 Proof.
   split.
   - eauto using wf_typ_eq_sym.
@@ -68,13 +68,13 @@ Proof.
 Qed.
 
 (** wf_typ_eq is reflexive with respect to wf_typ *)
-Lemma wf_typ_eq_refl {P : PtsSig} : forall {Γ : ctx P} {A},
-    {{ Γ ⊢ A }} ->
-    {{ Γ ⊢ A ≈ A }}.
+Lemma wf_typ_eq_refl {P : PtsSig} : forall {Γ : ctx P} {ϕ A},
+    {{ Γ ⊢[ϕ] A }} ->
+    {{ Γ ⊢[ϕ] A ≈ A }}.
 Proof.
   induction 1.
   - transitivity {{{ Sort@s[Id] }}}; mauto.
-  - enough {{ Γ ⊢ A ≈ A : Sort@s }}; mauto.
+  - enough {{ Γ ⊢[ϕ] A ≈ A : Sort@s }}; mauto.
   - enough {{ Γ ⊢s σ ≈ σ : Γ' }}; mauto.
 Qed.
 
@@ -82,7 +82,7 @@ Qed.
 Hint Resolve wf_typ_eq_refl : mcpts.
 
 #[export]
-Instance wf_typ_eq_per_elem {P : PtsSig} (Γ : ctx P) : PERElem _ (wf_typ Γ) (wf_typ_eq Γ).
+Instance wf_typ_eq_per_elem {P : PtsSig} (Γ : ctx P) (ϕ : fragment) : PERElem _ (wf_typ Γ ϕ) (wf_typ_eq Γ ϕ).
 Proof.
   intros A HA%wf_typ_eq_refl; eassumption.
 Qed.
@@ -120,15 +120,15 @@ Qed.
  *)
 (** For types *)
 #[export]
-Instance wf_typ_subtyp_per_elem {P : PtsSig} (Γ : ctx P) : PERElem _ (wf_typ Γ) (wf_typ_subtyp Γ).
+Instance wf_typ_subtyp_per_elem {P : PtsSig} (Γ : ctx P) (ϕ : fragment) : PERElem _ (wf_typ Γ ϕ) (wf_typ_subtyp Γ ϕ).
 Proof.
   intros A HA.
-  enough {{ Γ ⊢ A ≈ A }} by mauto.
+  enough {{ Γ ⊢[ϕ] A ≈ A }} by mauto.
   apply wf_typ_eq_per_elem; mauto.
 Qed.
 
 #[export]
-Instance wf_typ_subtyp_Transitive {P : PtsSig} (Γ : ctx P) : Transitive (wf_typ_subtyp Γ).
+Instance wf_typ_subtyp_Transitive {P : PtsSig} (Γ : ctx P) (ϕ : fragment) : Transitive (wf_typ_subtyp Γ ϕ).
 Proof.
   hnf; mauto.
 Qed.  
@@ -156,15 +156,15 @@ Proof. intros ? ?; mauto. Qed.
 
 (** * Immediately admissible rules *)
 (** Sort subtyping respects st_subtyp *)
-Lemma wf_typ_subtyp_sort_st_subtyp {P : PtsSig} : forall {Γ : ctx P} {s1 s2},
+Lemma wf_typ_subtyp_sort_st_subtyp {P : PtsSig} : forall {Γ : ctx P} {ϕ s1 s2},
     {{ ⊢ Γ }} ->
     st_subtyp s1 s2 ->
-    {{ Γ ⊢ Sort@s1 ⊆ Sort@s2 }}.
+    {{ Γ ⊢[ϕ] Sort@s1 ⊆ Sort@s2 }}.
 Proof.
   intros.
   induction H0.
-  - enough {{ Γ ⊢ Sort@s ≈ Sort@s }} by mauto 3.
-    enough {{ Γ ⊢ Sort@s }}; mauto 2.
+  - enough {{ Γ ⊢[ϕ] Sort@s ≈ Sort@s }} by mauto 3.
+    enough {{ Γ ⊢[ϕ] Sort@s }}; mauto 2.
   - transitivity {{{ Sort@s2 }}}; mauto 2.
 Qed.
 
@@ -172,13 +172,13 @@ Qed.
 Hint Resolve wf_typ_subtyp_sort_st_subtyp : mcpts.
 
 (** Lift equivalence of well-sorted types to subtyping *)
-Lemma wf_exp_eq_sort_subtyp {P : PtsSig} : forall {Γ : ctx P} {A B s},
-    {{ Γ ⊢ A ≈ B : Sort@s }} ->
-    {{ Γ ⊢ B }} ->
-    {{ Γ ⊢ A ⊆ B }}.
+Lemma wf_exp_eq_sort_subtyp {P : PtsSig} : forall {Γ : ctx P} {ϕ A B s},
+    {{ Γ ⊢[ϕ] A ≈ B : Sort@s }} ->
+    {{ Γ ⊢[ϕ] B }} ->
+    {{ Γ ⊢[ϕ] A ⊆ B }}.
 Proof.
   intros.
-  assert {{ Γ ⊢ A ≈ B }} by mauto 2.
+  assert {{ Γ ⊢[ϕ] A ≈ B }} by mauto 2.
   mauto 2.
 Qed.
 
@@ -188,39 +188,39 @@ Hint Resolve wf_exp_eq_sort_subtyp : mcpts.
 
 (** * Basic rewriting rules *)
 (** ** For wf_exp_eq *)
-Add Parametric Morphism {P : PtsSig} (Γ : ctx P) (A : typ P) : (wf_exp_eq Γ A)
-    with signature wf_exp_eq Γ A ==> eq ==> iff as wf_exp_eq_morphism_iff1.
+Add Parametric Morphism {P : PtsSig} (Γ : ctx P) (ϕ : fragment) (A : typ P) : (wf_exp_eq Γ ϕ A)
+    with signature wf_exp_eq Γ ϕ A ==> eq ==> iff as wf_exp_eq_morphism_iff1.
 Proof.
   split; mauto.
 Qed.
 
-Add Parametric Morphism {P : PtsSig} (Γ : ctx P) (A : typ P) : (wf_exp_eq Γ A)
-    with signature eq ==> wf_exp_eq Γ A ==> iff as wf_exp_eq_morphism_iff2.
+Add Parametric Morphism {P : PtsSig} (Γ : ctx P) (ϕ : fragment) (A : typ P) : (wf_exp_eq Γ ϕ A)
+    with signature eq ==> wf_exp_eq Γ ϕ A ==> iff as wf_exp_eq_morphism_iff2.
 Proof.
   split; mauto.
 Qed.
 
 (** ** For wf_typ_eq *)
-Add Parametric Morphism {P : PtsSig} (Γ : ctx P) : (wf_typ_eq Γ)
-    with signature wf_typ_eq Γ ==> eq ==> iff as wf_typ_eq_morphism_iff1.
+Add Parametric Morphism {P : PtsSig} (Γ : ctx P) (ϕ : fragment) : (wf_typ_eq Γ ϕ)
+    with signature wf_typ_eq Γ ϕ ==> eq ==> iff as wf_typ_eq_morphism_iff1.
 Proof.
   split; mauto.
 Qed.
 
-Add Parametric Morphism {P : PtsSig} (Γ : ctx P) : (wf_typ_eq Γ)
-    with signature eq ==> wf_typ_eq Γ ==> iff as wf_typ_eq_morphism_iff2.
+Add Parametric Morphism {P : PtsSig} (Γ : ctx P) (ϕ : fragment) : (wf_typ_eq Γ ϕ)
+    with signature eq ==> wf_typ_eq Γ ϕ ==> iff as wf_typ_eq_morphism_iff2.
 Proof.
   split; mauto.
 Qed.
 
-Add Parametric Morphism {P} (Γ : ctx P) (s : P) : (wf_typ_eq Γ)
-  with signature eq ==> wf_exp_eq Γ {{{ Sort@s }}} ==> iff as wf_typ_eq_morphism_iff3.
+Add Parametric Morphism {P} (Γ : ctx P) (ϕ : fragment) (s : P) : (wf_typ_eq Γ ϕ)
+  with signature eq ==> wf_exp_eq Γ ϕ {{{ Sort@s }}} ==> iff as wf_typ_eq_morphism_iff3.
 Proof.
   split; mauto.
 Qed.
 
-Add Parametric Morphism {P} (Γ : ctx P) (s : P) : (wf_typ_eq Γ)
-  with signature wf_exp_eq Γ {{{ Sort@s }}} ==> eq ==> iff as wf_typ_eq_morphism_iff4.
+Add Parametric Morphism {P} (Γ : ctx P) (ϕ : fragment) (s : P) : (wf_typ_eq Γ ϕ)
+  with signature wf_exp_eq Γ ϕ {{{ Sort@s }}} ==> eq ==> iff as wf_typ_eq_morphism_iff4.
 Proof.
   split; mauto.
 Qed.

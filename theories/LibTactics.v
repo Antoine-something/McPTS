@@ -1,5 +1,7 @@
 From Stdlib Require Export Equivalence Lia Morphisms Program.Equality Program.Tactics Relation_Definitions RelationClasses.
 From Equations Require Export Equations.
+From Sumatra Require Import Tactics.
+From LContext Require Import Base.
 
 Open Scope predicate_scope.
 
@@ -217,64 +219,64 @@ Ltac dir_destruct_by_head head := match_by_head head ltac:(fun H => directed des
 (* McPTS automation *)
 
 Tactic Notation "mauto" :=
-  eauto with mcpts core.
+  eauto with  mcpts list_ctx core.
 
 Tactic Notation "mauto" int_or_var(pow) :=
-  eauto pow with mcpts core.
+  eauto pow with  mcpts list_ctx core.
 
 Tactic Notation "mauto" "using" uconstr(use) :=
-  eauto using use with mcpts core.
+  eauto using use with  mcpts list_ctx core.
 
 Tactic Notation "mauto" "using" uconstr(use1) "," uconstr(use2) :=
-  eauto using use1, use2 with mcpts core.
+  eauto using use1, use2 with  mcpts list_ctx core.
 
 Tactic Notation "mauto" "using" uconstr(use1) "," uconstr(use2) "," uconstr(use3) :=
-  eauto using use1, use2, use3 with mcpts core.
+  eauto using use1, use2, use3 with  mcpts list_ctx core.
 
 Tactic Notation "mauto" "using" uconstr(use1) "," uconstr(use2) "," uconstr(use3) "," uconstr(use4) :=
-  eauto using use1, use2, use3, use4 with mcpts core.
+  eauto using use1, use2, use3, use4 with  mcpts list_ctx core.
 
 Tactic Notation "mauto" int_or_var(pow) "using" uconstr(use) :=
-  eauto pow using use with mcpts core.
+  eauto pow using use with  mcpts list_ctx core.
 
 Tactic Notation "mauto" int_or_var(pow) "using" uconstr(use1) "," uconstr(use2) :=
-  eauto pow using use1, use2 with mcpts core.
+  eauto pow using use1, use2 with  mcpts list_ctx core.
 
 Tactic Notation "mauto" int_or_var(pow) "using" uconstr(use1) "," uconstr(use2) "," uconstr(use3) :=
-  eauto pow using use1, use2, use3 with mcpts core.
+  eauto pow using use1, use2, use3 with  mcpts list_ctx core.
 
 Tactic Notation "mauto" int_or_var(pow) "using" uconstr(use1) "," uconstr(use2) "," uconstr(use3) "," uconstr(use4) :=
-  eauto pow using use1, use2, use3, use4 with mcpts core.
+  eauto pow using use1, use2, use3, use4 with  mcpts list_ctx core.
 
 Tactic Notation "info_mauto" :=
-  info_eauto with mcpts core.
+  info_eauto with  mcpts list_ctx core.
 
 Tactic Notation "info_mauto" int_or_var(pow) :=
-  info_eauto pow with mcpts core.
+  info_eauto pow with  mcpts list_ctx core.
 
 Tactic Notation "info_mauto" "using" uconstr(use) :=
-  info_eauto using use with mcpts core.
+  info_eauto using use with  mcpts list_ctx core.
 
 Tactic Notation "info_mauto" "using" uconstr(use1) "," uconstr(use2) :=
-  info_eauto using use1, use2 with mcpts core.
+  info_eauto using use1, use2 with  mcpts list_ctx core.
 
 Tactic Notation "info_mauto" "using" uconstr(use1) "," uconstr(use2) "," uconstr(use3) :=
-  info_eauto using use1, use2, use3 with mcpts core.
+  info_eauto using use1, use2, use3 with  mcpts list_ctx core.
 
 Tactic Notation "info_mauto" "using" uconstr(use1) "," uconstr(use2) "," uconstr(use3) "," uconstr(use4) :=
-  info_eauto using use1, use2, use3, use4 with mcpts core.
+  info_eauto using use1, use2, use3, use4 with  mcpts list_ctx core.
 
 Tactic Notation "info_mauto" int_or_var(pow) "using" uconstr(use) :=
-  info_eauto pow using use with mcpts core.
+  info_eauto pow using use with  mcpts list_ctx core.
 
 Tactic Notation "info_mauto" int_or_var(pow) "using" uconstr(use1) "," uconstr(use2) :=
-  info_eauto pow using use1, use2 with mcpts core.
+  info_eauto pow using use1, use2 with  mcpts list_ctx core.
 
 Tactic Notation "info_mauto" int_or_var(pow) "using" uconstr(use1) "," uconstr(use2) "," uconstr(use3) :=
-  info_eauto pow using use1, use2, use3 with mcpts core.
+  info_eauto pow using use1, use2, use3 with  mcpts list_ctx core.
 
 Tactic Notation "info_mauto" int_or_var(pow) "using" uconstr(use1) "," uconstr(use2) "," uconstr(use3) "," uconstr(use4) :=
-  info_eauto pow using use1, use2, use3, use4 with mcpts core.
+  info_eauto pow using use1, use2, use3, use4 with  mcpts list_ctx core.
 
 Ltac mautosolve_impl pow := unshelve solve [mauto pow]; solve [constructor].
 
@@ -297,7 +299,7 @@ Hint Extern 1 (@Transitive _ (@predicate_implication _)) => simple apply @PreOrd
 
 
 (** Default setting for [intuition] tactic *)
-Ltac Tauto.intuition_solver ::= auto with mcpts core solve_subterm.
+Ltac Tauto.intuition_solver ::= auto with  mcpts list_ctx core solve_subterm.
 
 Ltac exvar T tac :=
   lazymatch type of T with
