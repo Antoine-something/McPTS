@@ -110,7 +110,7 @@ with wf_exp {P : PtsSig} : ctx P -> fragment -> typ P -> exp P -> Prop :=
 | wf_exp_vlookup_present :
   `( {{ ⊢ Γ }} ->
      {{ #x : A ∈ Γ }} ->
-     ctx_is_singleton Γ x (frag_grade P ϕ) -> 
+     ctx_is_singleton Γ x (frag_grade P Present) -> 
      {{ Γ ⊢[Present] #x : A }} )
 
    
