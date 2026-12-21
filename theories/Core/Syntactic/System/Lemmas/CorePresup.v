@@ -1,5 +1,6 @@
 From McPTS Require Import PtsSignature LibTactics Base.
 From McPTS.Core.Syntactic.System Require Import Definitions Lemmas.Instances.
+From LContext Require Import Contexts Join Scaling SemiringSingleton.
 Import Syntax_Notations.
 
 (** * Basic properties of context judgments *)

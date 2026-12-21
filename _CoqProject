@@ -1,6 +1,6 @@
 -Q /home/work/Code/carve-dev/sumatra/src        Sumatra
 -Q /home/work/Code/carve-dev/sumatra/autosubst  Sumatra.Autosubst
--Q /home/work/Code/linlf-sumatra/lcontext/      LContext
+-Q /home/work/Code/sumatra-list-contexts/src/      LContext
 
 -R theories McPTS
 
